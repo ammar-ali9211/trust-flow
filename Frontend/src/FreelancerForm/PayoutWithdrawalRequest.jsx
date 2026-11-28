@@ -1,0 +1,119 @@
+import React from 'react';
+import './FreelancerStyle.css';
+import { useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+
+const withdrawalSchema = z.object({
+  amount: z.coerce.number().min(1, "Withdrawal amount must be greater than 0"),
+  payoutMethod: z.string().min(1, "Please select a payout method"),
+  accountAddress: z.string().min(1, "Account or wallet address is required"),
+});
+
+const PayoutWithdrawalRequest = () => {
+  const { 
+    register, 
+    handleSubmit, 
+    formState: { errors } 
+  } = useForm({
+    resolver: zodResolver(withdrawalSchema),
+  });
+
+  const handleWithdrawalSubmit = (data) => {
+    console.log("Withdrawal Request Data:", data);
+  };
+
+  return (
+    <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
+      <div className="col-12 col-md-10 col-lg-6">
+        <div className="card shadow border-0 p-4 rounded-3">
+          
+          {/* Header */}
+          <div className="text-center mb-4">
+            <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
+              Freelancer Portal
+            </span>
+            <h3 className="fw-bold text-dark">Payout / Withdrawal Request</h3>
+          </div>
+
+          {/* Success / Error Message Banner */}
+          {serverMessage.text && (
+            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
+              {serverMessage.text}
+            </div>
+          )}
+
+          {/* Form */}
+          <form onSubmit={handleSubmit(handleWithdrawalSubmit)}>
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Available Escrow Balance ($)</label>
+              <input type="text" className="form-control bg-light" value="$1,250.00" readOnly />
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Withdrawal Amount ($)</label>
+              <input 
+                type="number" 
+                className="form-control" 
+                placeholder="Enter amount to withdraw" 
+                {...register("amount")}
+              />
+              {errors.amount && (
+                <span className="text-danger small">{errors.amount.message}</span>
+              )}
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Payout Method</label>
+              <select className="form-select" {...register("payoutMethod")}>
+                <option value="">Select Payout Method</option>
+                <option value="bank">Direct Bank Transfer</option>
+                <option value="crypto">Crypto Wallet (USDT / ETH)</option>
+                <option value="easypaisa">Local Payment Gateway</option>
+              </select>
+              {errors.payoutMethod && (
+                <span className="text-danger small">{errors.payoutMethod.message}</span>
+              )}
+            </div>
+
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Account / Wallet Address</label>
+              <input 
+                type="text" 
+                className="form-control" 
+                placeholder="e.g. IBAN or 0x..." 
+                {...register("accountAddress")}
+              />
+              {errors.accountAddress && (
+                <span className="text-danger small">{errors.accountAddress.message}</span>
+              )}
+            </div>
+
+            <button 
+              type="submit" 
+              disabled={isSubmitting}
+              className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
+            >
+              {isSubmitting ? "Processing Request..." : "Request Withdrawal"}
+            </button>
+          </form>
+
+          {/* Server Response Feedbacks */}
+          {serverMessage && (
+            <div className="alert alert-success mt-3 py-2 text-center small" role="alert">
+              {serverMessage}
+            </div>
+          )}
+          {serverError && (
+            <div className="alert alert-danger mt-3 py-2 text-center small" role="alert">
+              {serverError}
+            </div>
+          )}
+
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default PayoutWithdrawalRequest;

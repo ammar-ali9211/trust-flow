@@ -1,0 +1,55 @@
+/* Color Palette */
+.bg-brand-yellow {
+  background-color: #ffe885 !important;
+}
+
+.bg-brand-light-yellow {
+  background-color: #fff3c4 !important;
+}
+
+.text-brand-yellow {
+  color: #ffe885 !important;
+}
+
+.bg-dark-custom {
+  background-color: #212529 !important;
+}
+
+/* Hero Section */
+.carousel-indicators-custom {
+  z-index: 10;
+}
+
+.carousel-item-custom {
+  min-height: 640px;
+}
+
+.carousel-bg-img {
+  object-fit: cover;
+  filter: brightness(35%);
+  z-index: 1;
+}
+
+.hero-content-layer {
+  /* padding-top: 100px; */
+  z-index: 2;
+}
+
+.hero-lead-text {
+  max-width: 700px;
+}
+
+.carousel-control-custom {
+  z-index: 10;
+}
+
+/* Feature Cards */
+.section-desc-max-width {
+  max-width: 600px;
+}
+
+.feature-icon-box {
+  width: 50px;
+  height: 50px;
+  background-color: #ffe885;
+}

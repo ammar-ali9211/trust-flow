@@ -1,0 +1,15 @@
+.bg-trustflow-theme {
+  background-color: #ffe885;
+}
+
+.btn-trustflow {
+  background-color: #ffe885;
+  color: #212529;
+  border: none;
+  font-weight: 600;
+}
+
+.btn-trustflow:hover {
+  background-color: #fcd745;
+  color: #000000;
+}
