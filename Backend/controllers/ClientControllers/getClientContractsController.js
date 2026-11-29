@@ -1,15 +1,27 @@
 import Freelancer from "../../models/freelancer.js";
+import Client from "../../models/client.js";
 
 export async function getClientContracts(req, res) {
     try {
         const { clientId } = req.params;
 
-        const freelancers = await Freelancer.find({ "contracts.clientId": clientId });
+        // Client ki email bhi le lein, taake pehle se bane hue contracts
+        // jin mein email save ho gayi thi, wo bhi dikh jayein.
+        let clientEmail = "";
+        try {
+            const client = await Client.findById(clientId);
+            if (client) clientEmail = String(client.email || "").toLowerCase();
+        } catch (error) {
+            clientEmail = "";
+        }
+
+        const freelancers = await Freelancer.find({ "contracts.clientId": { $exists: true } });
 
         const contracts = [];
         freelancers.forEach((freelancer) => {
             freelancer.contracts.forEach((contract) => {
-                if (String(contract.clientId) === String(clientId)) {
+                const stored = String(contract.clientId || "");
+                if (stored === String(clientId) || (clientEmail && stored.toLowerCase() === clientEmail)) {
                     contracts.push({
                         _id: contract._id,
                         freelancerId: freelancer._id,
