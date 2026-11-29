@@ -81,9 +81,11 @@ const WorkApprovalFeedback = () => {
     loadContracts();
   }, [client]);
 
-  // Only contracts ready for approval: "Under Review" or "Active"
+  // Sirf "Under Review" contract approve ho sakta hai — matlab Freelancer
+  // ne kaam submit kiya ho. Approve karne par hi escrow payment release
+  // hoti hai, is liye bina kaam dekhe approve nahi ho sakta.
   const approvableContracts = contracts.filter(
-    (c) => c.status === "Under Review" || c.status === "Active"
+    (c) => c.status === "Under Review"
   );
   const noApprovableContracts = !loadingContracts && approvableContracts.length === 0;
 
@@ -141,7 +143,7 @@ const WorkApprovalFeedback = () => {
           <h5 className="fw-bold text-dark mb-3">Approve Work</h5>
           {noApprovableContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi contract approval ke liye nahi hai (sirf "Under Review" ya "Active" contracts approve ho sakte hain).
+              Abhi koi kaam review ke liye nahi aaya hai. Jab Freelancer kaam submit karega to contract "Under Review" hoga, tab hi aap approve karke payment release kar sakte hain.
             </div>
           ) : (
             <form onSubmit={handleApproveSubmit(handleApprovalSubmit)}>

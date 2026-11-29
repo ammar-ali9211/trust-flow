@@ -20,6 +20,7 @@ const freelancerSchema = new mongoose.Schema({
         status: { type: String, default: "Requested" }
     }],
     submissions: [{
+        contractId: String,
         projectTitle: String,
         deliverableLink: String,
         notes: String,

@@ -8,6 +8,8 @@ import { addEscrowDeposit } from "../controllers/ClientControllers/addEscrowDepo
 import { getClientProfile } from "../controllers/ClientControllers/getClientProfileController.js";
 import { getClientContracts } from "../controllers/ClientControllers/getClientContractsController.js";
 import { approveWork } from "../controllers/ClientControllers/approveWorkController.js";
+import { acceptContract } from "../controllers/ClientControllers/acceptContractController.js";
+import { rejectContract } from "../controllers/ClientControllers/rejectContractController.js";
 import { requestRevision } from "../controllers/ClientControllers/requestRevisionController.js";
 import { requestRefund } from "../controllers/ClientControllers/requestRefundController.js";
 
@@ -18,6 +20,8 @@ router.post("/login", getClientLogin);
 router.post("/feedback", addFeedback);
 router.post("/escrow-deposit", addEscrowDeposit);
 router.post("/approve-work", approveWork);
+router.post("/accept-contract", acceptContract);
+router.post("/reject-contract", rejectContract);
 router.post("/request-revision", requestRevision);
 router.post("/request-refund", requestRefund);
 // NOTE: /contracts/:clientId ko /:clientId se PEHLE likhna zaroori hai
