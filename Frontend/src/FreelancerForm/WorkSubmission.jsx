@@ -7,6 +7,7 @@ import { z } from "zod";
 import api from "../../api.js";
 
 const workSubmissionSchema = z.object({
+  contractId: z.string().min(1, "Please select a contract"),
   projectTitle: z.string().min(1, "Contract / Project title is required"),
   deliverableLink: z.string().url("Please enter a valid URL (GitHub, Figma, or Drive)"),
   notes: z.string().min(5, "Submission notes must be at least 5 characters"),
@@ -24,6 +25,7 @@ const WorkSubmission = () => {
   const [serverMessage, setServerMessage] = useState("");
   const [serverError, setServerError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [contracts, setContracts] = useState([]);
   const navigate = useNavigate();
 
   const {
@@ -39,7 +41,14 @@ const WorkSubmission = () => {
     const session = getSession();
     if (!session || !session._id) {
       navigate("/freelancers/sign-in");
+      return;
     }
+    // Sirf wohi contracts jin par kaam chal raha hai — Accepted, Funded
+    // ya Revision Requested. Submit karne par contract "Under Review"
+    // ho jayega aur Client ko review ka option milega.
+    api.get(`/freelancer/contracts/${session._id}`)
+      .then((res) => setContracts((res.data.contracts || []).filter((c) => ["Accepted", "Funded", "Active", "Revision Requested"].includes(c.status))))
+      .catch((err) => setServerError(err.response?.data?.message || "Something went wrong"));
   }, [navigate]);
 
   const handleWorkSubmit = async (data) => {
@@ -55,6 +64,7 @@ const WorkSubmission = () => {
     try {
       const res = await api.post("/freelancer/submit-work", {
         freelancerId: session._id,
+        contractId: data.contractId,
         projectTitle: data.projectTitle,
         deliverableLink: data.deliverableLink,
         notes: data.notes,
@@ -83,6 +93,21 @@ const WorkSubmission = () => {
 
           {/* Form */}
           <form onSubmit={handleSubmit(handleWorkSubmit)}>
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Select Contract</label>
+              <select className="form-select" {...register("contractId")}>
+                <option value="">Select a contract</option>
+                {contracts.map((contract) => (
+                  <option key={contract._id} value={contract._id}>
+                    {contract.contractTitle} ({contract.status || ""})
+                  </option>
+                ))}
+              </select>
+              {errors.contractId && (
+                <span className="text-danger small">{errors.contractId.message}</span>
+              )}
+            </div>
+
             <div className="mb-3">
               <label className="form-label fw-semibold">Contract / Project Title</label>
               <input

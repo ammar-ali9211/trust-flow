@@ -43,13 +43,15 @@ export async function addContract(req, res) {
             freelancer.contracts = [];
         }
 
-        // Naya contract push karein
+        // Naya contract push karein — pehle "Pending" hota hai, Client
+        // Accept karega tab hi "Accepted" hoga. Pehle seedha "Active"
+        // set ho jata tha, is liye Client ke paas Accept ka option hi nahi tha.
         freelancer.contracts.push({
             clientId: resolvedClientId,
             contractTitle,
             terms,
             amount,
-            status: "Active"
+            status: "Pending"
         });
 
         await freelancer.save();

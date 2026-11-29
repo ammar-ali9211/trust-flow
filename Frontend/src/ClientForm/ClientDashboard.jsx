@@ -54,6 +54,20 @@ const ClientDashboard = () => {
     navigate("/client");
   };
 
+  // Contract Accept / Reject — sirf Pending contract par dikhta hai
+  const handleContractDecision = async (contractId, decision) => {
+    setServerError("");
+    setServerMessage("");
+    try {
+      const res = await api.post(`/client/${decision}-contract`, { contractId });
+      setServerMessage(res.data.message || "Done!");
+      const contractsRes = await api.get(`/client/contracts/${client._id}`);
+      setContracts(contractsRes.data.contracts || []);
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Something went wrong");
+    }
+  };
+
   const totalDeposited = escrowDeposits.reduce(
     (sum, d) => sum + (Number(d.amount) || 0),
     0
@@ -177,7 +191,22 @@ const ClientDashboard = () => {
                               <td>${Number(contract.amount || 0).toFixed(2)}</td>
                               <td><span className="badge bg-warning text-dark">{contract.status || "—"}</span></td>
                               <td>
-                                <Link to="/client/work-approval" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">Review Work</Link>
+                                {contract.status === "Pending" ? (
+                                  <div className="d-flex gap-1">
+                                    <button onClick={() => handleContractDecision(contract._id, "accept")} className="btn btn-sm btn-success px-3 py-1 fw-bold rounded-2">Accept</button>
+                                    <button onClick={() => handleContractDecision(contract._id, "reject")} className="btn btn-sm btn-outline-danger px-3 py-1 fw-bold rounded-2">Reject</button>
+                                  </div>
+                                ) : contract.status === "Accepted" ? (
+                                  <Link to="/client/escrow-deposit" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">Deposit Escrow</Link>
+                                ) : contract.status === "Under Review" ? (
+                                  <Link to="/client/work-approval" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">Review Work</Link>
+                                ) : contract.status === "Approved" ? (
+                                  <span className="badge bg-success">Paid</span>
+                                ) : contract.status === "Rejected" ? (
+                                  <span className="badge bg-danger">Rejected</span>
+                                ) : (
+                                  <span className="text-muted small">Waiting for work</span>
+                                )}
                               </td>
                             </tr>
                           ))}

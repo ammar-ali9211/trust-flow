@@ -51,7 +51,9 @@ const EscrowDeposit = () => {
       setLoadingContracts(true);
       try {
         const res = await api.get(`/client/contracts/${client._id}`);
-        setContracts(res.data.contracts || []);
+        // Escrow sirf Accepted / Funded contract par — Pending contract
+        // pehle Client ko Accept karna hota hai.
+        setContracts((res.data.contracts || []).filter((c) => c.status === "Accepted" || c.status === "Funded" || c.status === "Active"));
       } catch (err) {
         setServerError(err.response?.data?.message || "Something went wrong");
       } finally {
@@ -97,7 +99,7 @@ const EscrowDeposit = () => {
 
           {noContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi contract nahi hai — pehle kisi freelancer se contract banwayein, phir escrow deposit kar sakte hain.
+              Abhi koi accepted contract nahi hai — pehle dashboard se Pending contract Accept karein, phir escrow deposit kar sakte hain.
             </div>
           ) : (
             <form onSubmit={handleSubmit(handleEscrowSubmit)}>
