@@ -1,28 +1,53 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./ClientStyle.css";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const clientRegisterSchema = z.object({
-  clientName: z.string().min(1, "Company / Client Name is required"),
+  name: z.string().min(1, "Company / Client Name is required"),
   industry: z.string().min(1, "Industry / Field is required"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 const ClientLoginRegister = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const navigate = useNavigate();
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(clientRegisterSchema),
   });
 
-  const handleClientRegister = (data) => {
-    console.log("Client Registration Data:", data);
+  const handleClientRegister = async (data) => {
+    setServerMessage("");
+    setServerError("");
+    try {
+      setIsSubmitting(true);
+      const res = await api.post("/client/register", {
+        name: data.name,
+        industry: data.industry,
+        email: data.email,
+        password: data.password,
+      });
+      setServerMessage(res.data.message || "Client registered successfully!");
+      if (res.data.client) {
+        localStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
+      }
+      navigate("/client/dashboard");
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -37,13 +62,6 @@ const ClientLoginRegister = () => {
             <h3 className="fw-bold text-dark">TrustFlow</h3>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit(handleClientRegister)}>
             <div className="mb-3">
@@ -54,10 +72,10 @@ const ClientLoginRegister = () => {
                 type="text"
                 className="form-control"
                 placeholder="Acme Corp / John Doe"
-                {...register("clientName")}
+                {...register("name")}
               />
-              {errors.clientName && (
-                <span className="text-danger small">{errors.clientName.message}</span>
+              {errors.name && (
+                <span className="text-danger small">{errors.name.message}</span>
               )}
             </div>
 

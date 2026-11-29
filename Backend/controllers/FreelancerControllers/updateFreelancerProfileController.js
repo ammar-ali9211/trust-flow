@@ -22,9 +22,11 @@ export async function updateFreelancerProfile(req, res) {
             return res.status(404).json({ message: "Freelancer ID database mein nahi mili!" });
         }
 
+        const { password: _password, ...safeFreelancer } = updatedFreelancer.toObject();
+
         res.status(200).json({
             message: "Freelancer profile updated successfully",
-            freelancer: updatedFreelancer
+            freelancer: safeFreelancer
         });
 
     } catch (error) {

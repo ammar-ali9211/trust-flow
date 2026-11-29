@@ -13,13 +13,9 @@ export async function addFeedback(req, res) {
             return res.status(400).json({ message: "Subject and description are required" });
         }
 
-        let admin = await Admin.findOne();
+        const admin = await Admin.findOne();
         if (!admin) {
-            admin = new Admin({
-                email: "admin@trustflow.com",
-                password: "defaultpassword",
-                feedbacks: []
-            });
+            return res.status(404).json({ message: "Admin not set up" });
         }
 
         admin.feedbacks.push({

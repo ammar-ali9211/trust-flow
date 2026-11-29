@@ -5,14 +5,24 @@ import { getClientLogin } from "../controllers/ClientControllers/getClientLoginC
 import { updateClientProfile } from "../controllers/ClientControllers/updateClientProfileController.js";
 import { deleteClientProfile } from "../controllers/ClientControllers/deleteClientProfileController.js";
 import { addEscrowDeposit } from "../controllers/ClientControllers/addEscrowDepositController.js";
+import { getClientProfile } from "../controllers/ClientControllers/getClientProfileController.js";
+import { getClientContracts } from "../controllers/ClientControllers/getClientContractsController.js";
+import { approveWork } from "../controllers/ClientControllers/approveWorkController.js";
+import { requestRevision } from "../controllers/ClientControllers/requestRevisionController.js";
+import { requestRefund } from "../controllers/ClientControllers/requestRefundController.js";
 
 const router = express.Router();
 
 router.post("/register", addClient);
 router.post("/login", getClientLogin);
 router.post("/feedback", addFeedback);
-router.post("/ticket", addFeedback);
 router.post("/escrow-deposit", addEscrowDeposit);
+router.post("/approve-work", approveWork);
+router.post("/request-revision", requestRevision);
+router.post("/request-refund", requestRefund);
+// NOTE: /contracts/:clientId ko /:clientId se PEHLE likhna zaroori hai
+router.get("/contracts/:clientId", getClientContracts);
+router.get("/:clientId", getClientProfile);
 router.put("/update/:clientId", updateClientProfile);
 router.delete("/delete/:clientId", deleteClientProfile);
 

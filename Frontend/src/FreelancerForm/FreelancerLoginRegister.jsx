@@ -1,28 +1,51 @@
-import React from "react";
-import { Link } from "react-router-dom";
+import React, { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import "./FreelancerStyle.css";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const freelancerSchema = z.object({
   name: z.string().min(1, "Name is Required"),
-  skills: z.string().min(1, "Skills are Required"),
   email: z.string().email("Invalid email address"),
   password: z.string().min(6, "Password must be at least 6 characters"),
 });
 
 function FreelancerLoginRegister() {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors }
   } = useForm({
     resolver: zodResolver(freelancerSchema),
   });
 
-  const myFormSubmissionFunction = (data) => {
-    console.log("Form Submitted.", data);
+  const myFormSubmissionFunction = async (data) => {
+    setServerMessage("");
+    setServerError("");
+    setIsSubmitting(true);
+    try {
+      const res = await api.post("/freelancer/register", {
+        name: data.name,
+        email: data.email,
+        password: data.password,
+      });
+      setServerMessage(res.data.message || "Freelancer registered successfully!");
+      if (res.data.freelancer) {
+        localStorage.setItem("trustflow_freelancer", JSON.stringify(res.data.freelancer));
+      }
+      navigate("/freelancers/dashboard");
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Server error while registering freelancer");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -37,13 +60,6 @@ function FreelancerLoginRegister() {
             <h3 className="fw-bold text-dark">TrustFlow</h3>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit(myFormSubmissionFunction)}>
             <div className="mb-3">
@@ -56,19 +72,6 @@ function FreelancerLoginRegister() {
               />
               {errors.name && (
                 <span className="text-danger small">{errors.name.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Primary Skills</label>
-              <input
-                type="text"
-                className="form-control"
-                placeholder="React, Node.js, Bootstrap"
-                {...register("skills")}
-              />
-              {errors.skills && (
-                <span className="text-danger small">{errors.skills.message}</span>
               )}
             </div>
 

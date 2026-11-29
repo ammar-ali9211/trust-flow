@@ -1,9 +1,10 @@
-import React from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import '../ClientForm/ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const clientSignInSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -11,23 +12,45 @@ const clientSignInSchema = z.object({
 });
 
 const ClientSignIn = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const navigate = useNavigate();
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(clientSignInSchema),
   });
 
-  const handleClientSignIn = (data) => {
-    console.log("Client Sign In Data:", data);
+  const handleClientSignIn = async (data) => {
+    setServerMessage("");
+    setServerError("");
+    try {
+      setIsSubmitting(true);
+      const res = await api.post("/client/login", {
+        email: data.email,
+        password: data.password,
+      });
+      setServerMessage(res.data.message || "Login successful!");
+      if (res.data.client) {
+        localStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
+      }
+      navigate("/client/dashboard");
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-8 col-lg-5">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
@@ -37,21 +60,14 @@ const ClientSignIn = () => {
             <p className="text-muted small">Access escrow deposits & milestone approvals</p>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit(handleClientSignIn)}>
             <div className="mb-3">
               <label className="form-label fw-semibold">Email</label>
-              <input 
-                type="email" 
-                className="form-control" 
-                placeholder="client@company.com" 
+              <input
+                type="email"
+                className="form-control"
+                placeholder="client@company.com"
                 {...register("email")}
               />
               {errors.email && (
@@ -61,10 +77,10 @@ const ClientSignIn = () => {
 
             <div className="mb-3">
               <label className="form-label fw-semibold">Password</label>
-              <input 
-                type="password" 
-                className="form-control" 
-                placeholder="••••••••" 
+              <input
+                type="password"
+                className="form-control"
+                placeholder="••••••••"
                 {...register("password")}
               />
               {errors.password && (
@@ -72,16 +88,8 @@ const ClientSignIn = () => {
               )}
             </div>
 
-            <div className="d-flex justify-content-between align-items-center mb-3">
-              <div className="form-check">
-                <input type="checkbox" className="form-check-input" id="rememberMeClient" />
-                <label className="form-check-label small" htmlFor="rememberMeClient">Remember me</label>
-              </div>
-              <a href="#" className="small text-decoration-none text-muted">Forgot Password?</a>
-            </div>
-
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-trustflow w-100 py-2 fw-bold rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
             >

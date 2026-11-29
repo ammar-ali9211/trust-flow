@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const withdrawalSchema = z.object({
   amount: z.coerce.number().min(1, "Withdrawal amount must be greater than 0"),
@@ -10,24 +12,96 @@ const withdrawalSchema = z.object({
   accountAddress: z.string().min(1, "Account or wallet address is required"),
 });
 
+const getSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+  } catch {
+    return null;
+  }
+};
+
 const PayoutWithdrawalRequest = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [availableBalance, setAvailableBalance] = useState(0);
+  const [loadingBalance, setLoadingBalance] = useState(true);
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors }
   } = useForm({
     resolver: zodResolver(withdrawalSchema),
   });
 
-  const handleWithdrawalSubmit = (data) => {
-    console.log("Withdrawal Request Data:", data);
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+
+    const loadBalance = async () => {
+      try {
+        // Real available balance: total contract amount minus total withdrawals
+        const profileRes = await api.get(`/freelancer/${session._id}`);
+        const freelancer = profileRes.data.freelancer || {};
+        const contracts = freelancer.contracts || [];
+        const withdrawals = freelancer.withdrawals || [];
+
+        const totalContracts = contracts.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
+        const totalWithdrawn = withdrawals.reduce((sum, w) => sum + (Number(w.amount) || 0), 0);
+        setAvailableBalance(Math.max(totalContracts - totalWithdrawn, 0));
+      } catch (err) {
+        setServerError(err.response?.data?.message || "Server error while loading balance");
+      } finally {
+        setLoadingBalance(false);
+      }
+    };
+
+    loadBalance();
+  }, [navigate]);
+
+  const handleWithdrawalSubmit = async (data) => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+
+    if (Number(data.amount) > availableBalance) {
+      setServerError(`Withdrawal amount available balance ($${availableBalance.toLocaleString()}) se zyada nahi ho sakta.`);
+      return;
+    }
+
+    setServerMessage("");
+    setServerError("");
+    setIsSubmitting(true);
+    try {
+      const res = await api.post("/freelancer/withdrawal", {
+        freelancerId: session._id,
+        amount: Number(data.amount),
+        payoutMethod: data.payoutMethod,
+        accountAddress: data.accountAddress,
+      });
+      setServerMessage(res.data.message || "Withdrawal request submitted successfully!");
+      setAvailableBalance((prev) => Math.max(prev - Number(data.amount), 0));
+      reset();
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Server error while requesting withdrawal");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
@@ -36,26 +110,25 @@ const PayoutWithdrawalRequest = () => {
             <h3 className="fw-bold text-dark">Payout / Withdrawal Request</h3>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit(handleWithdrawalSubmit)}>
             <div className="mb-3">
-              <label className="form-label fw-semibold">Available Escrow Balance ($)</label>
-              <input type="text" className="form-control bg-light" value="$1,250.00" readOnly />
+              <label className="form-label fw-semibold">Available Balance ($)</label>
+              <input
+                type="text"
+                className="form-control bg-light"
+                value={loadingBalance ? "Loading..." : `$${availableBalance.toLocaleString()}`}
+                readOnly
+              />
+              <small className="text-muted">Total contract amount minus total withdrawals.</small>
             </div>
 
             <div className="mb-3">
               <label className="form-label fw-semibold">Withdrawal Amount ($)</label>
-              <input 
-                type="number" 
-                className="form-control" 
-                placeholder="Enter amount to withdraw" 
+              <input
+                type="number"
+                className="form-control"
+                placeholder="Enter amount to withdraw"
                 {...register("amount")}
               />
               {errors.amount && (
@@ -78,10 +151,10 @@ const PayoutWithdrawalRequest = () => {
 
             <div className="mb-3">
               <label className="form-label fw-semibold">Account / Wallet Address</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. IBAN or 0x..." 
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. IBAN or 0x..."
                 {...register("accountAddress")}
               />
               {errors.accountAddress && (
@@ -89,8 +162,8 @@ const PayoutWithdrawalRequest = () => {
               )}
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
             >

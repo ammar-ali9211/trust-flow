@@ -5,12 +5,21 @@ import { updateFreelancerProfile } from "../controllers/FreelancerControllers/up
 import { deleteFreelancerProfile } from "../controllers/FreelancerControllers/deleteFreelancerProfileController.js";
 import { addContract } from "../controllers/FreelancerControllers/addContractController.js";
 import { updateContract } from "../controllers/FreelancerControllers/updateContractController.js";
+import { getFreelancerProfile } from "../controllers/FreelancerControllers/getFreelancerProfileController.js";
+import { getFreelancerContracts } from "../controllers/FreelancerControllers/getFreelancerContractsController.js";
+import { submitWork } from "../controllers/FreelancerControllers/submitWorkController.js";
+import { requestWithdrawal } from "../controllers/FreelancerControllers/requestWithdrawalController.js";
 
 const router = express.Router();
 
 router.post("/register", addFreelancer);
 router.post("/login", getFreelancerLogin);
 router.post("/contract", addContract);
+router.post("/submit-work", submitWork);
+router.post("/withdrawal", requestWithdrawal);
+// NOTE: /contracts/:freelancerId ko /:freelancerId se PEHLE likhna zaroori hai
+router.get("/contracts/:freelancerId", getFreelancerContracts);
+router.get("/:freelancerId", getFreelancerProfile);
 router.put("/update/:freelancerId", updateFreelancerProfile);
 router.put("/contract/:contractId", updateContract);
 router.delete("/delete/:freelancerId", deleteFreelancerProfile);

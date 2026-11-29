@@ -1,33 +1,91 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const revisionRequestSchema = z.object({
-  contractTitle: z.string().min(1, "Contract Title / ID is required"),
-  revisionFocus: z.string().min(1, "Revision Focus / Category is required"),
-  requiredChanges: z.string().min(5, "Required changes & notes must be at least 5 characters"),
+  contractId: z.string().min(1, "Please select a contract"),
+  revisionNotes: z.string().min(5, "Required changes & notes must be at least 5 characters"),
 });
 
 const RevisionRequest = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const navigate = useNavigate();
+  const [client, setClient] = useState(null);
+  const [contracts, setContracts] = useState([]);
+  const [loadingContracts, setLoadingContracts] = useState(true);
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(revisionRequestSchema),
   });
 
-  const handleRevisionSubmit = (data) => {
-    console.log("Revision Request Data:", data);
+  // Session guard: no stored client -> login page
+  useEffect(() => {
+    let stored = null;
+    try {
+      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+    } catch {
+      stored = null;
+    }
+    if (!stored || !stored._id) {
+      navigate("/client/sign-in");
+      return;
+    }
+    setClient(stored);
+  }, [navigate]);
+
+  // Load client's contracts for the dropdown
+  useEffect(() => {
+    if (!client || !client._id) return;
+    const loadContracts = async () => {
+      setLoadingContracts(true);
+      try {
+        const res = await api.get(`/client/contracts/${client._id}`);
+        setContracts(res.data.contracts || []);
+      } catch (err) {
+        setServerError(err.response?.data?.message || "Something went wrong");
+      } finally {
+        setLoadingContracts(false);
+      }
+    };
+    loadContracts();
+  }, [client]);
+
+  const handleRevisionSubmit = async (data) => {
+    setServerMessage("");
+    setServerError("");
+    try {
+      setIsSubmitting(true);
+      const res = await api.post("/client/request-revision", {
+        contractId: data.contractId,
+        revisionNotes: data.revisionNotes,
+      });
+      setServerMessage(res.data.message || "Revision request sent successfully!");
+      reset();
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
+
+  const noContracts = !loadingContracts && contracts.length === 0;
 
   return (
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
@@ -36,67 +94,49 @@ const RevisionRequest = () => {
             <h3 className="fw-bold text-dark">Request Work Revision</h3>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
+          {noContracts ? (
+            <div className="alert alert-warning text-center small" role="alert">
+              Abhi koi contract nahi hai — revision request ke liye pehle koi contract hona zaroori hai.
             </div>
+          ) : (
+            <form onSubmit={handleSubmit(handleRevisionSubmit)}>
+              <div className="mb-3">
+                <label className="form-label fw-semibold">Select Contract</label>
+                <select className="form-select" {...register("contractId")} disabled={loadingContracts}>
+                  <option value="">{loadingContracts ? "Loading contracts..." : "Select a contract"}</option>
+                  {contracts.map((contract) => (
+                    <option key={contract._id} value={contract._id}>
+                      {contract.contractTitle} — {contract.freelancerName || ""} ({contract.status || ""})
+                    </option>
+                  ))}
+                </select>
+                {errors.contractId && (
+                  <span className="text-danger small">{errors.contractId.message}</span>
+                )}
+              </div>
+
+              <div className="mb-3">
+                <label className="form-label fw-semibold">Required Changes & Notes</label>
+                <textarea
+                  className="form-control"
+                  rows="4"
+                  placeholder="List the specific modifications or corrections needed from the freelancer..."
+                  {...register("revisionNotes")}
+                ></textarea>
+                {errors.revisionNotes && (
+                  <span className="text-danger small">{errors.revisionNotes.message}</span>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isSubmitting || noContracts}
+                className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
+              >
+                {isSubmitting ? "Sending Request..." : "Send Revision Request"}
+              </button>
+            </form>
           )}
-
-          {/* Form */}
-          <form onSubmit={handleSubmit(handleRevisionSubmit)}>
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Contract Title / ID</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. CTR-1029 - Web Design" 
-                {...register("contractTitle")}
-              />
-              {errors.contractTitle && (
-                <span className="text-danger small">{errors.contractTitle.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Revision Focus / Category</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. UI Colors, Responsive Design, Bug Fix" 
-                {...register("revisionFocus")}
-              />
-              {errors.revisionFocus && (
-                <span className="text-danger small">{errors.revisionFocus.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Required Changes & Notes</label>
-              <textarea 
-                className="form-control" 
-                rows="4" 
-                placeholder="List the specific modifications or corrections needed from the freelancer..."
-                {...register("requiredChanges")}
-              ></textarea>
-              {errors.requiredChanges && (
-                <span className="text-danger small">{errors.requiredChanges.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Attach Reference Image / File (Optional)</label>
-              <input type="file" className="form-control" />
-            </div>
-
-            <button 
-              type="submit" 
-              disabled={isSubmitting}
-              className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
-            >
-              {isSubmitting ? "Sending Request..." : "Send Revision Request"}
-            </button>
-          </form>
 
           {/* Server Response Feedbacks */}
           {serverMessage && (

@@ -1,49 +1,102 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import axios from "axios";
+import api from "../../api.js";
 
 // Zod Validation Schema for Freelancer Name, Password & Skills Update
+// Password optional hai: khaali chhoro to password change nahi hoga.
 const updateFreelancerSchema = z.object({
-  freelancerId: z.string().min(1, "Freelancer ID is required"),
   name: z.string().min(2, "Name must be at least 2 characters"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().optional().refine(
+    (val) => !val || val.length >= 6,
+    { message: "Password must be at least 6 characters" }
+  ),
   skills: z.string().min(2, "Skills are required (comma separated)"),
 });
+
+const getSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+  } catch {
+    return null;
+  }
+};
 
 const UpdateFreelancerProfile = () => {
   const [serverMessage, setServerMessage] = useState("");
   const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
 
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors, isSubmitting } 
+  const {
+    register,
+    handleSubmit,
+    setValue,
+    formState: { errors }
   } = useForm({
     resolver: zodResolver(updateFreelancerSchema),
   });
 
+  // Session se freelancer lo, profile se current name/skills pre-fill karo
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+
+    const loadProfile = async () => {
+      try {
+        const res = await api.get(`/freelancer/${session._id}`);
+        const freelancer = res.data.freelancer || session;
+        setValue("name", freelancer.name || "");
+        setValue("skills", Array.isArray(freelancer.skills) ? freelancer.skills.join(", ") : "");
+      } catch (err) {
+        // Profile load na ho to session se hi pre-fill kar do
+        setValue("name", session.name || "");
+        setValue("skills", Array.isArray(session.skills) ? session.skills.join(", ") : "");
+      }
+    };
+
+    loadProfile();
+  }, [navigate, setValue]);
+
   const handleUpdateSubmit = async (data) => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+
     setServerMessage("");
     setServerError("");
-
+    setIsSubmitting(true);
     try {
-      const { freelancerId, skills, ...rest } = data;
-      
       // Skills ko comma-separated string se array mein convert kar rahe hain taake database mein save ho sake
-      const formattedData = {
-        ...rest,
-        skills: skills.split(",").map(s => s.trim())
+      const payload = {
+        name: data.name,
+        skills: data.skills.split(",").map((s) => s.trim()).filter(Boolean),
       };
+      // Password sirf tab bhejo jab user ne naya password likha ho
+      if (data.password) {
+        payload.password = data.password;
+      }
 
       // Backend route: PUT /api/freelancer/update/:freelancerId
-      const response = await axios.put(`http://localhost:3000/api/freelancer/update/${freelancerId}`, formattedData);
-      
+      const response = await api.put(`/freelancer/update/${session._id}`, payload);
+
       setServerMessage(response.data.message || "Freelancer profile updated successfully");
+
+      // Session update karo taake dashboard par naya name/skills dikhein
+      const updated = response.data.freelancer || { ...session, name: payload.name, skills: payload.skills };
+      localStorage.setItem("trustflow_freelancer", JSON.stringify(updated));
     } catch (err) {
       setServerError(err.response?.data?.message || "Server error while updating profile");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -51,7 +104,7 @@ const UpdateFreelancerProfile = () => {
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
@@ -62,28 +115,14 @@ const UpdateFreelancerProfile = () => {
 
           {/* Form */}
           <form onSubmit={handleSubmit(handleUpdateSubmit)}>
-            
-            {/* Freelancer ID */}
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Freelancer ID (MongoDB ID)</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="Enter freelancer ID" 
-                {...register("freelancerId")}
-              />
-              {errors.freelancerId && (
-                <span className="text-danger small">{errors.freelancerId.message}</span>
-              )}
-            </div>
 
             {/* Freelancer Name */}
             <div className="mb-3">
               <label className="form-label fw-semibold">New Freelancer Name</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. Ali Khan" 
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Enter your name"
                 {...register("name")}
               />
               {errors.name && (
@@ -94,10 +133,10 @@ const UpdateFreelancerProfile = () => {
             {/* Password */}
             <div className="mb-3">
               <label className="form-label fw-semibold">New Password</label>
-              <input 
-                type="password" 
-                className="form-control" 
-                placeholder="Enter new password" 
+              <input
+                type="password"
+                className="form-control"
+                placeholder="Leave blank to keep current password"
                 {...register("password")}
               />
               {errors.password && (
@@ -108,10 +147,10 @@ const UpdateFreelancerProfile = () => {
             {/* Skills */}
             <div className="mb-3">
               <label className="form-label fw-semibold">Skills (Comma separated)</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. React, Node.js, MongoDB" 
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. React, Node.js, MongoDB"
                 {...register("skills")}
               />
               {errors.skills && (
@@ -120,8 +159,8 @@ const UpdateFreelancerProfile = () => {
             </div>
 
             {/* Submit Button */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
             >

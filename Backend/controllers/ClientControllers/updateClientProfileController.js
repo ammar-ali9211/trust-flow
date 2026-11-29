@@ -3,10 +3,11 @@ import Client from "../../models/client.js";
 export async function updateClientProfile(req, res) {
     try {
         const { clientId } = req.params;
-        const { name, password } = req.body;
+        const { name, industry, password } = req.body;
 
         const updateData = {};
         if (name) updateData.name = name;
+        if (industry) updateData.industry = industry;
         if (password) updateData.password = password;
 
         const updatedClient = await Client.findByIdAndUpdate(
@@ -19,9 +20,11 @@ export async function updateClientProfile(req, res) {
             return res.status(404).json({ message: "Client ID database mein nahi mili!" });
         }
 
+        const { password: _password, ...safeClient } = updatedClient.toObject();
+
         res.status(200).json({
             message: "Client profile updated successfully",
-            client: updatedClient
+            client: safeClient
         });
 
     } catch (error) {

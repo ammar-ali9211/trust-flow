@@ -41,11 +41,6 @@ const Footer = () => {
                 Contract Builder
               </Link>
             </p>
-            <p>
-              <a href="#" className="text-secondary text-decoration-none">
-                {/* Pricing & Fees */}
-              </a>
-            </p>
           </div>
 
           {/* Column 3: Stakeholders */}
@@ -64,14 +59,9 @@ const Footer = () => {
               </Link>
             </p>
             <p>
-              <Link to="admin/dispute-resolution" className="text-secondary text-decoration-none">
-                Dispute Portal
+              <Link to="support" className="text-secondary text-decoration-none">
+                Help Center
               </Link>
-            </p>
-            <p>
-              <a href="#" className="text-secondary text-decoration-none">
-                {/* Sample Invoices */}
-              </a>
             </p>
           </div>
 
@@ -94,9 +84,6 @@ const Footer = () => {
               <a href="#" className="text-secondary text-decoration-none">
                 Privacy Policy
               </a>
-            </p>
-            <p className="text-secondary">
-              {/* <i className="bi bi-envelope-fill me-2"></i>support@trustflow.com */}
             </p>
           </div>
         </div>

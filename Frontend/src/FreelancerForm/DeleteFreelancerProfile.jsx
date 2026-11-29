@@ -1,40 +1,63 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import axios from "axios";
+import api from "../../api.js";
 
-// Zod Validation Schema for Freelancer Deletion
-const deleteFreelancerSchema = z.object({
-  freelancerId: z.string().min(1, "Freelancer ID is required"),
-});
+const getSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+  } catch {
+    return null;
+  }
+};
 
 const DeleteFreelancerProfile = () => {
   const [serverMessage, setServerMessage] = useState("");
   const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [confirming, setConfirming] = useState(false);
+  const [freelancerName, setFreelancerName] = useState("");
+  const navigate = useNavigate();
 
-  const { 
-    register, 
-    handleSubmit, 
-    reset,
-    formState: { errors, isSubmitting } 
-  } = useForm({
-    resolver: zodResolver(deleteFreelancerSchema),
-  });
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+    setFreelancerName(session.name || "");
+  }, [navigate]);
 
-  const handleDeleteSubmit = async (data) => {
+  const handleDeleteSubmit = async (e) => {
+    e.preventDefault();
+
+    // Pehli click sirf confirm karti hai, doosri click delete karti hai
+    if (!confirming) {
+      setConfirming(true);
+      return;
+    }
+
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+
     setServerMessage("");
     setServerError("");
-
+    setIsSubmitting(true);
     try {
       // Backend route: DELETE /api/freelancer/delete/:freelancerId
-      const response = await axios.delete(`http://localhost:3000/api/freelancer/delete/${data.freelancerId}`);
-      
+      const response = await api.delete(`/freelancer/delete/${session._id}`);
+
       setServerMessage(response.data.message || "Freelancer profile deleted successfully");
-      reset();
+      localStorage.removeItem("trustflow_freelancer");
+      navigate("/freelancers");
     } catch (err) {
       setServerError(err.response?.data?.message || "Server error while deleting profile");
+      setConfirming(false);
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -42,40 +65,49 @@ const DeleteFreelancerProfile = () => {
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
               Freelancer Portal
             </span>
             <h3 className="fw-bold text-dark text-danger">Delete Freelancer Profile</h3>
+            {freelancerName && (
+              <p className="text-muted small mt-2">
+                Logged in as: <span className="fw-semibold text-dark">{freelancerName}</span>
+              </p>
+            )}
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit(handleDeleteSubmit)}>
-            
-            {/* Freelancer ID */}
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Freelancer ID (MongoDB ID)</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="Enter freelancer ID to delete" 
-                {...register("freelancerId")}
-              />
-              {errors.freelancerId && (
-                <span className="text-danger small">{errors.freelancerId.message}</span>
-              )}
-            </div>
+          <form onSubmit={handleDeleteSubmit}>
+            <p className="text-muted small text-center">
+              Ye action permanent hai — aapka profile, contracts aur withdrawals delete ho jayenge.
+            </p>
 
             {/* Submit Button */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-danger w-100 py-2 fw-bold mt-2 rounded-3 shadow-sm border-0"
             >
-              {isSubmitting ? "Deleting..." : "Delete Profile Permanently"}
+              {isSubmitting
+                ? "Deleting..."
+                : confirming
+                  ? "Yes, Delete My Profile Permanently"
+                  : "Delete Profile Permanently"}
             </button>
+
+            {confirming && (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setConfirming(false)}
+                className="btn btn-outline-dark w-100 py-2 fw-bold mt-2 rounded-3"
+              >
+                Cancel
+              </button>
+            )}
           </form>
 
           {/* Feedbacks */}

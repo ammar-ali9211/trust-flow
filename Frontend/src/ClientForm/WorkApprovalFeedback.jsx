@@ -1,121 +1,234 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const workApprovalSchema = z.object({
-  contractId: z.string().min(1, "Contract ID is required"),
-  releaseAction: z.string().min(1, "Please select a release action"),
-  rating: z.string().min(1, "Please select a rating"),
-  feedback: z.string().min(5, "Feedback must be at least 5 characters"),
+  contractId: z.string().min(1, "Please select a contract"),
+});
+
+const feedbackSchema = z.object({
+  subject: z.string().min(1, "Subject is required"),
+  description: z.string().min(5, "Description must be at least 5 characters"),
 });
 
 const WorkApprovalFeedback = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const navigate = useNavigate();
+  const [client, setClient] = useState(null);
+  const [contracts, setContracts] = useState([]);
+  const [loadingContracts, setLoadingContracts] = useState(true);
+
+  // Approve section state
+  const [approveMessage, setApproveMessage] = useState("");
+  const [approveError, setApproveError] = useState("");
+  const [isApproving, setIsApproving] = useState(false);
+
+  // Feedback section state
+  const [feedbackMessage, setFeedbackMessage] = useState("");
+  const [feedbackError, setFeedbackError] = useState("");
+  const [isFeedbackSubmitting, setIsFeedbackSubmitting] = useState(false);
+
+  const {
+    register: registerApprove,
+    handleSubmit: handleApproveSubmit,
+    reset: resetApprove,
+    formState: { errors: approveErrors },
   } = useForm({
     resolver: zodResolver(workApprovalSchema),
   });
 
-  const handleApprovalSubmit = (data) => {
-    console.log("Work Approval & Feedback Data:", data);
+  const {
+    register: registerFeedback,
+    handleSubmit: handleFeedbackSubmit,
+    reset: resetFeedback,
+    formState: { errors: feedbackErrors },
+  } = useForm({
+    resolver: zodResolver(feedbackSchema),
+  });
+
+  // Session guard: no stored client -> login page
+  useEffect(() => {
+    let stored = null;
+    try {
+      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+    } catch {
+      stored = null;
+    }
+    if (!stored || !stored._id) {
+      navigate("/client/sign-in");
+      return;
+    }
+    setClient(stored);
+  }, [navigate]);
+
+  // Load client's contracts for the dropdown
+  useEffect(() => {
+    if (!client || !client._id) return;
+    const loadContracts = async () => {
+      setLoadingContracts(true);
+      try {
+        const res = await api.get(`/client/contracts/${client._id}`);
+        setContracts(res.data.contracts || []);
+      } catch (err) {
+        setApproveError(err.response?.data?.message || "Something went wrong");
+      } finally {
+        setLoadingContracts(false);
+      }
+    };
+    loadContracts();
+  }, [client]);
+
+  // Only contracts ready for approval: "Under Review" or "Active"
+  const approvableContracts = contracts.filter(
+    (c) => c.status === "Under Review" || c.status === "Active"
+  );
+  const noApprovableContracts = !loadingContracts && approvableContracts.length === 0;
+
+  const handleApprovalSubmit = async (data) => {
+    setApproveMessage("");
+    setApproveError("");
+    try {
+      setIsApproving(true);
+      const res = await api.post("/client/approve-work", {
+        contractId: data.contractId,
+      });
+      setApproveMessage(res.data.message || "Work approved successfully!");
+      resetApprove();
+    } catch (err) {
+      setApproveError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsApproving(false);
+    }
+  };
+
+  const handleFeedbackFormSubmit = async (data) => {
+    setFeedbackMessage("");
+    setFeedbackError("");
+    try {
+      setIsFeedbackSubmitting(true);
+      const res = await api.post("/client/feedback", {
+        userRole: "Client",
+        issueCategory: "Feedback",
+        subject: data.subject,
+        description: data.description,
+      });
+      setFeedbackMessage(res.data.message || "Feedback submitted successfully!");
+      resetFeedback();
+    } catch (err) {
+      setFeedbackError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsFeedbackSubmitting(false);
+    }
   };
 
   return (
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
               Client Portal
             </span>
-            <h3 className="fw-bold text-dark">Work Approval & Rating</h3>
+            <h3 className="fw-bold text-dark">Work Approval & Feedback</h3>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
+          {/* SECTION 1: Work Approval */}
+          <h5 className="fw-bold text-dark mb-3">Approve Work</h5>
+          {noApprovableContracts ? (
+            <div className="alert alert-warning text-center small" role="alert">
+              Abhi koi contract approval ke liye nahi hai (sirf "Under Review" ya "Active" contracts approve ho sakte hain).
+            </div>
+          ) : (
+            <form onSubmit={handleApproveSubmit(handleApprovalSubmit)}>
+              <div className="mb-3">
+                <label className="form-label fw-semibold">Select Contract</label>
+                <select className="form-select" {...registerApprove("contractId")} disabled={loadingContracts}>
+                  <option value="">{loadingContracts ? "Loading contracts..." : "Select a contract"}</option>
+                  {approvableContracts.map((contract) => (
+                    <option key={contract._id} value={contract._id}>
+                      {contract.contractTitle} — {contract.freelancerName || ""} ({contract.status || ""})
+                    </option>
+                  ))}
+                </select>
+                {approveErrors.contractId && (
+                  <span className="text-danger small">{approveErrors.contractId.message}</span>
+                )}
+              </div>
+
+              <button
+                type="submit"
+                disabled={isApproving || noApprovableContracts}
+                className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
+              >
+                {isApproving ? "Processing Approval..." : "Approve Work & Release Funds"}
+              </button>
+            </form>
+          )}
+
+          {approveMessage && (
+            <div className="alert alert-success mt-3 py-2 text-center small" role="alert">
+              {approveMessage}
+            </div>
+          )}
+          {approveError && (
+            <div className="alert alert-danger mt-3 py-2 text-center small" role="alert">
+              {approveError}
             </div>
           )}
 
-          {/* Form */}
-          <form onSubmit={handleSubmit(handleApprovalSubmit)}>
+          <hr className="my-4" />
+
+          {/* SECTION 2: Feedback */}
+          <h5 className="fw-bold text-dark mb-3">Send Feedback</h5>
+          <form onSubmit={handleFeedbackSubmit(handleFeedbackFormSubmit)}>
             <div className="mb-3">
-              <label className="form-label fw-semibold">Contract ID</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. CTR-1029" 
-                {...register("contractId")}
+              <label className="form-label fw-semibold">Subject</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Great work on the website"
+                {...registerFeedback("subject")}
               />
-              {errors.contractId && (
-                <span className="text-danger small">{errors.contractId.message}</span>
+              {feedbackErrors.subject && (
+                <span className="text-danger small">{feedbackErrors.subject.message}</span>
               )}
             </div>
 
             <div className="mb-3">
-              <label className="form-label fw-semibold">Escrow Release Action</label>
-              <select className="form-select" {...register("releaseAction")}>
-                <option value="">Select Action</option>
-                <option value="approve">Approve Work & Release Escrow Payment</option>
-              </select>
-              {errors.releaseAction && (
-                <span className="text-danger small">{errors.releaseAction.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Rating for Freelancer</label>
-              <select className="form-select" {...register("rating")}>
-                <option value="">Select Rating</option>
-                <option value="5">⭐⭐⭐⭐⭐ (5/5 - Excellent)</option>
-                <option value="4">⭐⭐⭐⭐ (4/5 - Good)</option>
-                <option value="3">⭐⭐⭐ (3/5 - Average)</option>
-                <option value="2">⭐⭐ (2/5 - Poor)</option>
-                <option value="1">⭐ (1/5 - Very Bad)</option>
-              </select>
-              {errors.rating && (
-                <span className="text-danger small">{errors.rating.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Public Feedback / Review</label>
-              <textarea 
-                className="form-control" 
-                rows="3" 
-                placeholder="Write a review about the freelancer's performance..."
-                {...register("feedback")}
+              <label className="form-label fw-semibold">Description</label>
+              <textarea
+                className="form-control"
+                rows="3"
+                placeholder="Write your feedback..."
+                {...registerFeedback("description")}
               ></textarea>
-              {errors.feedback && (
-                <span className="text-danger small">{errors.feedback.message}</span>
+              {feedbackErrors.description && (
+                <span className="text-danger small">{feedbackErrors.description.message}</span>
               )}
             </div>
 
-            <button 
-              type="submit" 
-              disabled={isSubmitting}
-              className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
+            <button
+              type="submit"
+              disabled={isFeedbackSubmitting}
+              className="btn btn-outline-dark w-100 py-2 fw-bold mt-2 rounded-3"
             >
-              {isSubmitting ? "Processing Approval..." : "Approve Work & Release Funds"}
+              {isFeedbackSubmitting ? "Sending Feedback..." : "Submit Feedback"}
             </button>
           </form>
 
-          {/* Server Response Feedbacks */}
-          {serverMessage && (
+          {feedbackMessage && (
             <div className="alert alert-success mt-3 py-2 text-center small" role="alert">
-              {serverMessage}
+              {feedbackMessage}
             </div>
           )}
-          {serverError && (
+          {feedbackError && (
             <div className="alert alert-danger mt-3 py-2 text-center small" role="alert">
-              {serverError}
+              {feedbackError}
             </div>
           )}
 
