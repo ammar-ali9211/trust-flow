@@ -73,7 +73,7 @@ const ClientDashboard = () => {
     0
   );
   const activeContracts = contracts.filter(
-    (c) => c.status === "Active" || c.status === "In Progress" || c.status === "Under Review"
+    (c) => ["Active", "Accepted", "Funded", "In Progress", "Under Review", "Revision Requested"].includes(c.status)
   ).length;
 
   return (
@@ -186,6 +186,17 @@ const ClientDashboard = () => {
                               <td>
                                 <div className="fw-bold text-dark">{contract.contractTitle}</div>
                                 <div className="text-muted small">{contract._id}</div>
+                                {contract.latestSubmission?.deliverableLink && (
+                                  <div className="mt-1">
+                                    <a href={contract.latestSubmission.deliverableLink} target="_blank" rel="noreferrer" className="small fw-semibold">View Delivery</a>
+                                    {contract.latestSubmission.notes && (
+                                      <div className="text-muted small">{contract.latestSubmission.notes}</div>
+                                    )}
+                                  </div>
+                                )}
+                                {contract.status === "Revision Requested" && contract.revisionNotes && (
+                                  <div className="text-muted small mt-1">Revision notes: {contract.revisionNotes}</div>
+                                )}
                               </td>
                               <td className="small fw-semibold">{contract.freelancerName || contract.freelancerId || "—"}</td>
                               <td>${Number(contract.amount || 0).toFixed(2)}</td>

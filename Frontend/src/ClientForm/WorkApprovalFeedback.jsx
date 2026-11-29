@@ -35,6 +35,7 @@ const WorkApprovalFeedback = () => {
     register: registerApprove,
     handleSubmit: handleApproveSubmit,
     reset: resetApprove,
+    watch: watchApprove,
     formState: { errors: approveErrors },
   } = useForm({
     resolver: zodResolver(workApprovalSchema),
@@ -65,21 +66,27 @@ const WorkApprovalFeedback = () => {
   }, [navigate]);
 
   // Load client's contracts for the dropdown
-  useEffect(() => {
+  const loadContracts = async () => {
     if (!client || !client._id) return;
-    const loadContracts = async () => {
-      setLoadingContracts(true);
-      try {
-        const res = await api.get(`/client/contracts/${client._id}`);
-        setContracts(res.data.contracts || []);
-      } catch (err) {
-        setApproveError(err.response?.data?.message || "Something went wrong");
-      } finally {
-        setLoadingContracts(false);
-      }
-    };
+    setLoadingContracts(true);
+    try {
+      const res = await api.get(`/client/contracts/${client._id}`);
+      setContracts(res.data.contracts || []);
+    } catch (err) {
+      setApproveError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoadingContracts(false);
+    }
+  };
+
+  useEffect(() => {
     loadContracts();
   }, [client]);
+
+  const selectedContract = contracts.find((c) => c._id === watchApprove("contractId"));
+  // Fiverr jaisa rule: rating/feedback sirf complete (Approved)
+  // contract ke baad di jati hai.
+  const hasApprovedContract = contracts.some((c) => c.status === "Approved");
 
   // Sirf "Under Review" contract approve ho sakta hai — matlab Freelancer
   // ne kaam submit kiya ho. Approve karne par hi escrow payment release
@@ -99,6 +106,9 @@ const WorkApprovalFeedback = () => {
       });
       setApproveMessage(res.data.message || "Work approved successfully!");
       resetApprove();
+      // Approve ke baad list dobara load karein, taake Approved
+      // contract dropdown se foran gayab ho jaye.
+      loadContracts();
     } catch (err) {
       setApproveError(err.response?.data?.message || "Something went wrong");
     } finally {
@@ -149,7 +159,11 @@ const WorkApprovalFeedback = () => {
             <form onSubmit={handleApproveSubmit(handleApprovalSubmit)}>
               <div className="mb-3">
                 <label className="form-label fw-semibold">Select Contract</label>
-                <select className="form-select" {...registerApprove("contractId")} disabled={loadingContracts}>
+                <select
+                  className="form-select"
+                  {...registerApprove("contractId")}
+                  disabled={loadingContracts}
+                >
                   <option value="">{loadingContracts ? "Loading contracts..." : "Select a contract"}</option>
                   {approvableContracts.map((contract) => (
                     <option key={contract._id} value={contract._id}>
@@ -161,6 +175,16 @@ const WorkApprovalFeedback = () => {
                   <span className="text-danger small">{approveErrors.contractId.message}</span>
                 )}
               </div>
+
+              {selectedContract?.latestSubmission?.deliverableLink && (
+                <div className="alert alert-info small" role="alert">
+                  <div className="fw-bold">Submitted work:</div>
+                  <a href={selectedContract.latestSubmission.deliverableLink} target="_blank" rel="noreferrer">View Delivery</a>
+                  {selectedContract.latestSubmission.notes && (
+                    <div className="text-muted mt-1">{selectedContract.latestSubmission.notes}</div>
+                  )}
+                </div>
+              )}
 
               <button
                 type="submit"
@@ -185,8 +209,13 @@ const WorkApprovalFeedback = () => {
 
           <hr className="my-4" />
 
-          {/* SECTION 2: Feedback */}
+          {/* SECTION 2: Feedback — sirf Approved contract ke baad */}
           <h5 className="fw-bold text-dark mb-3">Send Feedback</h5>
+          {!hasApprovedContract ? (
+            <div className="alert alert-info text-center small" role="alert">
+              Feedback order complete hone ke baad dein — abhi aap ka koi Approved contract nahi hai.
+            </div>
+          ) : (
           <form onSubmit={handleFeedbackSubmit(handleFeedbackFormSubmit)}>
             <div className="mb-3">
               <label className="form-label fw-semibold">Subject</label>
@@ -222,6 +251,7 @@ const WorkApprovalFeedback = () => {
               {isFeedbackSubmitting ? "Sending Feedback..." : "Submit Feedback"}
             </button>
           </form>
+          )}
 
           {feedbackMessage && (
             <div className="alert alert-success mt-3 py-2 text-center small" role="alert">

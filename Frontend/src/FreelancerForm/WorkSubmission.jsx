@@ -37,18 +37,24 @@ const WorkSubmission = () => {
     resolver: zodResolver(workSubmissionSchema),
   });
 
-  useEffect(() => {
+  const loadContracts = () => {
     const session = getSession();
-    if (!session || !session._id) {
-      navigate("/freelancers/sign-in");
-      return;
-    }
+    if (!session || !session._id) return;
     // Sirf wohi contracts jin par kaam chal raha hai — Accepted, Funded
     // ya Revision Requested. Submit karne par contract "Under Review"
     // ho jayega aur Client ko review ka option milega.
     api.get(`/freelancer/contracts/${session._id}`)
       .then((res) => setContracts((res.data.contracts || []).filter((c) => ["Accepted", "Funded", "Active", "Revision Requested"].includes(c.status))))
       .catch((err) => setServerError(err.response?.data?.message || "Something went wrong"));
+  };
+
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+    loadContracts();
   }, [navigate]);
 
   const handleWorkSubmit = async (data) => {
@@ -71,6 +77,9 @@ const WorkSubmission = () => {
       });
       setServerMessage(res.data.message || "Work submitted successfully!");
       reset();
+      // Submit ke baad list dobara load karein, taake Under Review
+      // hua contract dropdown se foran gayab ho jaye.
+      loadContracts();
     } catch (err) {
       setServerError(err.response?.data?.message || "Server error while submitting work");
     } finally {

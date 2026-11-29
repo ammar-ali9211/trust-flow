@@ -17,9 +17,23 @@ export async function updateContract(req, res) {
             return res.status(404).json({ message: "Contract not found" });
         }
 
+        // Fiverr jaisa rule: status sirf order flow se badalta hai
+        // (Accept / Escrow / Submit / Approve / Reject). Freelancer
+        // khud status nahi badal sakta — pehle yahan se Rejected
+        // contract ko bhi "completed" kiya ja sakta tha, jo flow
+        // ko tor deta tha. Is liye status yahan se change nahi hota.
+        if (status !== undefined && status !== null && status !== "") {
+            return res.status(400).json({ message: "Contract status cannot be changed from here" });
+        }
+
+        // Title/terms sirf Pending contract par badle ja sakte hain —
+        // Client ke Accept karne ke baad order lock ho jata hai.
+        if (contract.status !== "Pending") {
+            return res.status(400).json({ message: "Only a pending contract can be edited" });
+        }
+
         if (contractTitle) contract.contractTitle = contractTitle;
         if (terms) contract.terms = terms;
-        if (status) contract.status = status;
         if (revisionNotes !== undefined) contract.revisionNotes = revisionNotes;
 
         await freelancer.save();

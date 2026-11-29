@@ -46,10 +46,12 @@ const PayoutWithdrawalRequest = () => {
 
     const loadBalance = async () => {
       try {
-        // Real available balance: total contract amount minus total withdrawals
+        // Real available balance: sirf Approved contracts ki raqam
+        // minus total withdrawals. Pending / Rejected contracts ki
+        // raqam withdraw nahi ho sakti.
         const profileRes = await api.get(`/freelancer/${session._id}`);
         const freelancer = profileRes.data.freelancer || {};
-        const contracts = freelancer.contracts || [];
+        const contracts = (freelancer.contracts || []).filter((c) => c.status === "Approved");
         const withdrawals = freelancer.withdrawals || [];
 
         const totalContracts = contracts.reduce((sum, c) => sum + (Number(c.amount) || 0), 0);
@@ -120,8 +122,14 @@ const PayoutWithdrawalRequest = () => {
                 value={loadingBalance ? "Loading..." : `$${availableBalance.toLocaleString()}`}
                 readOnly
               />
-              <small className="text-muted">Total contract amount minus total withdrawals.</small>
+              <small className="text-muted">Approved contracts ki raqam minus total withdrawals.</small>
             </div>
+
+            {!loadingBalance && availableBalance === 0 && (
+              <div className="alert alert-warning text-center small" role="alert">
+                Abhi koi approved payment nahi hai — payout sirf Approved contracts ke baad milega.
+              </div>
+            )}
 
             <div className="mb-3">
               <label className="form-label fw-semibold">Withdrawal Amount ($)</label>
@@ -164,7 +172,7 @@ const PayoutWithdrawalRequest = () => {
 
             <button
               type="submit"
-              disabled={isSubmitting}
+              disabled={isSubmitting || (!loadingBalance && availableBalance === 0)}
               className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
             >
               {isSubmitting ? "Processing Request..." : "Request Withdrawal"}

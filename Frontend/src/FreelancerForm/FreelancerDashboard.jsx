@@ -187,16 +187,41 @@ const FreelancerDashboard = () => {
                     <tbody>
                       {contracts.map((contract) => (
                         <tr key={contract._id}>
-                          <td className="fw-bold text-dark">{contract.contractTitle}</td>
+                          <td className="fw-bold text-dark">
+                            {contract.contractTitle}
+                            {contract.status === "Revision Requested" && contract.revisionNotes && (
+                              <div className="text-muted small fw-normal mt-1">Client revision notes: {contract.revisionNotes}</div>
+                            )}
+                          </td>
                           <td className="small fw-semibold">{contract.clientId}</td>
                           <td>${Number(contract.amount || 0).toLocaleString()}</td>
                           <td>
                             <span className="badge bg-warning text-dark">{contract.status || "pending"}</span>
                           </td>
                           <td>
-                            <Link to="/freelancers/work-submission" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">
-                              Submit Work
-                            </Link>
+                            {contract.status === "Pending" ? (
+                              <span className="text-muted small">Client ke jawab ka intezar</span>
+                            ) : contract.status === "Accepted" ? (
+                              <span className="text-muted small">Escrow ka intezar</span>
+                            ) : contract.status === "Funded" || contract.status === "Active" ? (
+                              <Link to="/freelancers/work-submission" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">
+                                Submit Work
+                              </Link>
+                            ) : contract.status === "Under Review" ? (
+                              <span className="text-muted small">Review ka intezar</span>
+                            ) : contract.status === "Revision Requested" ? (
+                              <Link to="/freelancers/work-submission" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">
+                                Resubmit Work
+                              </Link>
+                            ) : contract.status === "Approved" ? (
+                              <Link to="/freelancers/payout-withdrawal" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">
+                                Request Payout
+                              </Link>
+                            ) : contract.status === "Rejected" ? (
+                              <span className="badge bg-danger">Rejected</span>
+                            ) : (
+                              <span className="text-muted small">—</span>
+                            )}
                           </td>
                         </tr>
                       ))}

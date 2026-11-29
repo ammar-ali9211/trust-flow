@@ -45,21 +45,22 @@ const EscrowDeposit = () => {
   }, [navigate]);
 
   // Load client's contracts for the dropdown
-  useEffect(() => {
+  const loadContracts = async () => {
     if (!client || !client._id) return;
-    const loadContracts = async () => {
-      setLoadingContracts(true);
-      try {
-        const res = await api.get(`/client/contracts/${client._id}`);
-        // Escrow sirf Accepted / Funded contract par — Pending contract
-        // pehle Client ko Accept karna hota hai.
-        setContracts((res.data.contracts || []).filter((c) => c.status === "Accepted" || c.status === "Funded" || c.status === "Active"));
-      } catch (err) {
-        setServerError(err.response?.data?.message || "Something went wrong");
-      } finally {
-        setLoadingContracts(false);
-      }
-    };
+    setLoadingContracts(true);
+    try {
+      const res = await api.get(`/client/contracts/${client._id}`);
+      // Escrow sirf Accepted / Funded contract par — Pending contract
+      // pehle Client ko Accept karna hota hai.
+      setContracts((res.data.contracts || []).filter((c) => c.status === "Accepted" || c.status === "Funded" || c.status === "Active"));
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoadingContracts(false);
+    }
+  };
+
+  useEffect(() => {
     loadContracts();
   }, [client]);
 
@@ -75,6 +76,9 @@ const EscrowDeposit = () => {
       });
       setServerMessage(res.data.message || "Escrow deposit successful!");
       reset();
+      // Deposit ke baad list dobara load karein, taake Funded hua
+      // contract foran updated dikhe.
+      loadContracts();
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");
     } finally {
