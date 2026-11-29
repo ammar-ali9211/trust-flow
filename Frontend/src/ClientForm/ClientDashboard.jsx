@@ -76,6 +76,13 @@ const ClientDashboard = () => {
             {client && (
               <small className="text-muted">Welcome, {client.name} ({client.email})</small>
             )}
+            {client && (
+              <div className="mt-2 small">
+                <span className="text-muted">Your Client ID: </span>
+                <code className="fw-bold">{client._id}</code>
+                <span className="text-muted"> — Freelancer ko contract banane ke liye ye ID ya tumhara email do.</span>
+              </div>
+            )}
           </div>
           <div className="d-flex align-items-center gap-3">
             {client && (

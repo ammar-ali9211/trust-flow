@@ -96,7 +96,7 @@ const ContractBuilder = () => {
               {errors.clientId && (
                 <span className="text-danger small">{errors.clientId.message}</span>
               )}
-              <small className="text-muted">Client apni dashboard se apni ID dekh sakta hai.</small>
+              <small className="text-muted">Client ki email likho to bhi chalega — system khud us ki ID dhoond lega. Ya Client apni dashboard se apni ID dekh sakta hai.</small>
             </div>
 
             <div className="mb-3">
