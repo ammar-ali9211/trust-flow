@@ -10,7 +10,6 @@ const contractRevisionSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),
   contractTitle: z.string().min(1, "Contract title is required"),
   terms: z.string().min(5, "Terms must be at least 5 characters"),
-  status: z.string().min(1, "Please select a status"),
 });
 
 const getSession = () => {
@@ -48,7 +47,9 @@ const ContractRevision = () => {
     const loadContracts = async () => {
       try {
         const res = await api.get(`/freelancer/contracts/${session._id}`);
-        setContracts(res.data.contracts || []);
+        // Sirf Pending contracts edit ho sakte hain — Accept ke baad
+        // contract lock ho jata hai.
+        setContracts((res.data.contracts || []).filter((c) => c.status === "Pending"));
       } catch (err) {
         setServerError(err.response?.data?.message || "Server error while loading contracts");
       } finally {
@@ -64,7 +65,6 @@ const ContractRevision = () => {
     if (selected) {
       setValue("contractTitle", selected.contractTitle || "");
       setValue("terms", selected.terms || "");
-      setValue("status", selected.status || "pending");
     }
   };
 
@@ -76,7 +76,6 @@ const ContractRevision = () => {
       const res = await api.put(`/freelancer/contract/${data.contractId}`, {
         contractTitle: data.contractTitle,
         terms: data.terms,
-        status: data.status,
       });
       setServerMessage(res.data.message || "Contract updated successfully!");
     } catch (err) {
@@ -152,19 +151,7 @@ const ContractRevision = () => {
               )}
             </div>
 
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Status</label>
-              <select className="form-select" {...register("status")}>
-                <option value="">Select Status</option>
-                <option value="pending">Pending</option>
-                <option value="in-progress">In Progress</option>
-                <option value="completed">Completed</option>
-                <option value="cancelled">Cancelled</option>
-              </select>
-              {errors.status && (
-                <span className="text-danger small">{errors.status.message}</span>
-              )}
-            </div>
+            <small className="text-muted d-block mb-2">Sirf Pending contracts edit ho sakte hain — Accept ke baad contract lock ho jata hai.</small>
 
             <button
               type="submit"

@@ -44,20 +44,22 @@ const RevisionRequest = () => {
     setClient(stored);
   }, [navigate]);
 
-  // Load client's contracts for the dropdown
-  useEffect(() => {
+  // Load client's contracts for the dropdown — revision sirf
+  // Under Review kaam par mangi ja sakti hai.
+  const loadContracts = async () => {
     if (!client || !client._id) return;
-    const loadContracts = async () => {
-      setLoadingContracts(true);
-      try {
-        const res = await api.get(`/client/contracts/${client._id}`);
-        setContracts(res.data.contracts || []);
-      } catch (err) {
-        setServerError(err.response?.data?.message || "Something went wrong");
-      } finally {
-        setLoadingContracts(false);
-      }
-    };
+    setLoadingContracts(true);
+    try {
+      const res = await api.get(`/client/contracts/${client._id}`);
+      setContracts((res.data.contracts || []).filter((c) => c.status === "Under Review"));
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setLoadingContracts(false);
+    }
+  };
+
+  useEffect(() => {
     loadContracts();
   }, [client]);
 
@@ -72,6 +74,9 @@ const RevisionRequest = () => {
       });
       setServerMessage(res.data.message || "Revision request sent successfully!");
       reset();
+      // Revision ke baad list dobara load karein, taake Revision
+      // Requested hua contract dropdown se foran gayab ho jaye.
+      loadContracts();
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");
     } finally {
@@ -96,7 +101,7 @@ const RevisionRequest = () => {
 
           {noContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi contract nahi hai — revision request ke liye pehle koi contract hona zaroori hai.
+              Abhi koi kaam review mein nahi hai — revision sirf us kaam par mangi ja sakti hai jo Freelancer ne submit kiya ho.
             </div>
           ) : (
             <form onSubmit={handleSubmit(handleRevisionSubmit)}>

@@ -51,7 +51,8 @@ const RefundRequest = () => {
       setLoadingContracts(true);
       try {
         const res = await api.get(`/client/contracts/${client._id}`);
-        setContracts(res.data.contracts || []);
+        // Dispute sirf us contract par jis par escrow paisa atka ho.
+        setContracts((res.data.contracts || []).filter((c) => ["Accepted", "Funded", "Active", "Under Review", "Revision Requested"].includes(c.status)));
       } catch (err) {
         setServerError(err.response?.data?.message || "Something went wrong");
       } finally {
@@ -97,7 +98,7 @@ const RefundRequest = () => {
 
           {noContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi contract nahi hai — refund request ke liye pehle koi contract hona zaroori hai.
+              Abhi koi aisa contract nahi hai jis par refund banta ho — refund sirf Funded ya Under Review contract par hota hai.
             </div>
           ) : (
             <form onSubmit={handleSubmit(handleRefundSubmit)}>

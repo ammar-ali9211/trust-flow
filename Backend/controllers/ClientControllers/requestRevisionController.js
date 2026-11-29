@@ -18,6 +18,13 @@ export async function requestRevision(req, res) {
             return res.status(404).json({ message: "Contract not found" });
         }
 
+        // Revision sirf us kaam par mangi ja sakti hai jo review ke
+        // liye submit hua ho. Pehle kisi bhi status par revision
+        // lag jati thi.
+        if (contract.status !== "Under Review") {
+            return res.status(400).json({ message: "Revision can only be requested for work under review" });
+        }
+
         contract.status = "Revision Requested";
         if (revisionNotes !== undefined) contract.revisionNotes = revisionNotes;
         await freelancer.save();
