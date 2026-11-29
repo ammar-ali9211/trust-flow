@@ -1,8 +1,10 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const workSubmissionSchema = z.object({
   projectTitle: z.string().min(1, "Contract / Project title is required"),
@@ -10,24 +12,67 @@ const workSubmissionSchema = z.object({
   notes: z.string().min(5, "Submission notes must be at least 5 characters"),
 });
 
+const getSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+  } catch {
+    return null;
+  }
+};
+
 const WorkSubmission = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors }
   } = useForm({
     resolver: zodResolver(workSubmissionSchema),
   });
 
-  const handleWorkSubmit = (data) => {
-    console.log("Work Submission Data:", data);
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+    }
+  }, [navigate]);
+
+  const handleWorkSubmit = async (data) => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+
+    setServerMessage("");
+    setServerError("");
+    setIsSubmitting(true);
+    try {
+      const res = await api.post("/freelancer/submit-work", {
+        freelancerId: session._id,
+        projectTitle: data.projectTitle,
+        deliverableLink: data.deliverableLink,
+        notes: data.notes,
+      });
+      setServerMessage(res.data.message || "Work submitted successfully!");
+      reset();
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Server error while submitting work");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
@@ -36,21 +81,14 @@ const WorkSubmission = () => {
             <h3 className="fw-bold text-dark">Submit Work</h3>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit(handleWorkSubmit)}>
             <div className="mb-3">
               <label className="form-label fw-semibold">Contract / Project Title</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. E-commerce Website Development" 
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. E-commerce Website Development"
                 {...register("projectTitle")}
               />
               {errors.projectTitle && (
@@ -60,10 +98,10 @@ const WorkSubmission = () => {
 
             <div className="mb-3">
               <label className="form-label fw-semibold">Project Deliverable Link (GitHub / Figma / Drive)</label>
-              <input 
-                type="url" 
-                className="form-control" 
-                placeholder="https://github.com/username/project" 
+              <input
+                type="url"
+                className="form-control"
+                placeholder="https://github.com/username/project"
                 {...register("deliverableLink")}
               />
               {errors.deliverableLink && (
@@ -72,15 +110,10 @@ const WorkSubmission = () => {
             </div>
 
             <div className="mb-3">
-              <label className="form-label fw-semibold">Upload File / Proof (Optional)</label>
-              <input type="file" className="form-control" />
-            </div>
-
-            <div className="mb-3">
               <label className="form-label fw-semibold">Submission Notes for Client</label>
-              <textarea 
-                className="form-control" 
-                rows="4" 
+              <textarea
+                className="form-control"
+                rows="4"
                 placeholder="Describe the completed work, features added, or instructions for review..."
                 {...register("notes")}
               ></textarea>
@@ -89,8 +122,8 @@ const WorkSubmission = () => {
               )}
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
             >

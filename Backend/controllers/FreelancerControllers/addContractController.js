@@ -4,8 +4,12 @@ export async function addContract(req, res) {
     try {
         const { freelancerId, email, clientId, contractTitle, terms, amount } = req.body;
 
+        if (!contractTitle || amount === undefined || amount === null) {
+            return res.status(400).json({ message: "Contract title and amount are required" });
+        }
+
         // Freelancer ko ID ya Email se find karein
-        let freelancer = await Freelancer.findOne(freelancerId ? { _id: freelancerId } : { email });
+        let freelancer = await Freelancer.findOne(freelancerId ? { _id: freelancerId } : { email: email ? email.trim().toLowerCase() : email });
         
         if (!freelancer) {
             return res.status(404).json({ message: "Freelancer not found" });
@@ -27,9 +31,11 @@ export async function addContract(req, res) {
 
         await freelancer.save();
 
+        const { password, ...safeFreelancer } = freelancer.toObject();
+
         res.status(201).json({
             message: "Contract added successfully!",
-            freelancer
+            freelancer: safeFreelancer
         });
 
     } catch (error) {

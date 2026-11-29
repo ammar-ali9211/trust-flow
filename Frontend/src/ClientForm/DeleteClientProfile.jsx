@@ -1,40 +1,49 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
-import axios from "axios";
-
-// Zod Validation Schema for Profile Deletion
-const deleteClientSchema = z.object({
-  clientId: z.string().min(1, "Client ID is required"),
-});
+import api from "../../api.js";
 
 const DeleteClientProfile = () => {
+  const navigate = useNavigate();
+  const [client, setClient] = useState(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [serverMessage, setServerMessage] = useState("");
   const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { 
-    register, 
-    handleSubmit, 
-    reset,
-    formState: { errors, isSubmitting } 
-  } = useForm({
-    resolver: zodResolver(deleteClientSchema),
-  });
+  // Session guard: no stored client -> login page
+  useEffect(() => {
+    let stored = null;
+    try {
+      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+    } catch {
+      stored = null;
+    }
+    if (!stored || !stored._id) {
+      navigate("/client/sign-in");
+      return;
+    }
+    setClient(stored);
+  }, [navigate]);
 
-  const handleDeleteSubmit = async (data) => {
+  const handleDeleteSubmit = async (e) => {
+    e.preventDefault();
     setServerMessage("");
     setServerError("");
-
+    if (!confirmDelete) {
+      setConfirmDelete(true);
+      return;
+    }
     try {
-      // Backend route: DELETE /api/client/delete/:clientId
-      const response = await axios.delete(`http://localhost:3000/api/client/delete/${data.clientId}`);
-      
+      setIsSubmitting(true);
+      const response = await api.delete(`/client/delete/${client._id}`);
       setServerMessage(response.data.message || "Client profile deleted successfully");
-      reset();
+      localStorage.removeItem("trustflow_client");
+      navigate("/client");
     } catch (err) {
-      setServerError(err.response?.data?.message || "Server error while deleting profile");
+      setServerError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -42,40 +51,54 @@ const DeleteClientProfile = () => {
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
               Client Portal
             </span>
             <h3 className="fw-bold text-dark text-danger">Delete Client Profile</h3>
+            {client && (
+              <p className="text-muted small mb-0">
+                Logged in as <strong>{client.name}</strong> ({client.email})
+              </p>
+            )}
           </div>
 
           {/* Form */}
-          <form onSubmit={handleSubmit(handleDeleteSubmit)}>
-            
-            {/* Client ID */}
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Client ID (MongoDB ID)</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="Enter client ID to delete" 
-                {...register("clientId")}
-              />
-              {errors.clientId && (
-                <span className="text-danger small">{errors.clientId.message}</span>
-              )}
-            </div>
+          <form onSubmit={handleDeleteSubmit}>
+            <p className="text-muted small text-center">
+              Ye action permanent hai — aapka profile aur is se jura data delete ho jayega.
+            </p>
+
+            {confirmDelete && (
+              <div className="alert alert-danger text-center small" role="alert">
+                Kya aap waqai apna profile permanently delete karna chahte hain? Dobara confirm karne ke liye neeche wala button dabayein.
+              </div>
+            )}
 
             {/* Submit Button */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-danger w-100 py-2 fw-bold mt-2 rounded-3 shadow-sm border-0"
             >
-              {isSubmitting ? "Deleting..." : "Delete Profile Permanently"}
+              {isSubmitting
+                ? "Deleting..."
+                : confirmDelete
+                  ? "Yes, Delete My Profile Permanently"
+                  : "Delete Profile Permanently"}
             </button>
+            {confirmDelete && (
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => setConfirmDelete(false)}
+                className="btn btn-outline-dark w-100 py-2 fw-bold mt-2 rounded-3"
+              >
+                Cancel
+              </button>
+            )}
           </form>
 
           {/* Feedbacks */}

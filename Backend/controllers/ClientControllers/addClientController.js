@@ -12,7 +12,13 @@ export async function addClient(req, res) {
             return res.status(400).json({ message: "Client name is required" });
         }
 
-        let client = await Client.findOne({ email });
+        if (!email || !password) {
+            return res.status(400).json({ message: "Email and password are required" });
+        }
+
+        const normalizedEmail = email.trim().toLowerCase();
+
+        let client = await Client.findOne({ email: normalizedEmail });
         if (client) {
             return res.status(400).json({ message: "Client already exists" });
         }
@@ -20,15 +26,17 @@ export async function addClient(req, res) {
         client = new Client({ 
             name: clientName, 
             industry, 
-            email, 
+            email: normalizedEmail, 
             password 
         });
         
         await client.save();
 
+        const { password: _password, ...safeClient } = client.toObject();
+
         res.status(201).json({
             message: "Client registered successfully",
-            client
+            client: safeClient
         });
     } catch (error) {
         console.error("Add client error:", error);

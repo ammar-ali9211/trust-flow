@@ -4,13 +4,20 @@ export async function addEscrowDeposit(req, res) {
     try {
         const { clientEmail, contractId, amount } = req.body;
 
-        let client = await Client.findOne({ email: clientEmail });
-        if (!client) {
-            client = await Client.findOne(); // Fallback agar specific email na mile
+        if (!contractId || amount === undefined || amount === null) {
+            return res.status(400).json({ message: "Contract ID and amount are required" });
         }
+
+        if (!clientEmail) {
+            return res.status(400).json({ message: "Client email is required" });
+        }
+
+        const normalizedEmail = clientEmail.trim().toLowerCase();
+
+        const client = await Client.findOne({ email: normalizedEmail });
         if (!client) return res.status(404).json({ message: "Client not found" });
 
-        client.escrowDeposits.push({ contractId, amount, clientEmail });
+        client.escrowDeposits.push({ contractId, amount, clientEmail: normalizedEmail });
         await client.save();
 
         res.status(200).json({

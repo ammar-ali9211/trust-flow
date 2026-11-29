@@ -3,7 +3,7 @@ import Freelancer from "../../models/freelancer.js";
 export async function updateContract(req, res) {
     try {
         const { contractId } = req.params;
-        const { title, status, description } = req.body;
+        const { contractTitle, status, terms, revisionNotes } = req.body;
 
         // Freelancer ko dhoondhein jiske paas yeh contract ho
         const freelancer = await Freelancer.findOne({ "contracts._id": contractId });
@@ -17,9 +17,10 @@ export async function updateContract(req, res) {
             return res.status(404).json({ message: "Contract not found" });
         }
 
-        if (title) contract.title = title;
+        if (contractTitle) contract.contractTitle = contractTitle;
+        if (terms) contract.terms = terms;
         if (status) contract.status = status;
-        if (description) contract.description = description;
+        if (revisionNotes !== undefined) contract.revisionNotes = revisionNotes;
 
         await freelancer.save();
 

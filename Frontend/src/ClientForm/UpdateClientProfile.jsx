@@ -1,43 +1,71 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import axios from "axios";
+import api from "../../api.js";
 
-// Zod Validation Schema for Profile & Password Update
+// Zod Validation Schema for Profile Update (password optional)
 const updateClientSchema = z.object({
-  clientId: z.string().min(1, "Client ID is required"),
   name: z.string().min(2, "Client name must be at least 2 characters"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
+  industry: z.string().min(1, "Industry / Field is required"),
+  password: z.string().optional(),
+}).refine(
+  (data) => !data.password || data.password.length >= 6,
+  { message: "Password must be at least 6 characters", path: ["password"] }
+);
 
 const UpdateClientProfile = () => {
+  const navigate = useNavigate();
+  const [client, setClient] = useState(null);
   const [serverMessage, setServerMessage] = useState("");
   const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors, isSubmitting } 
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
   } = useForm({
     resolver: zodResolver(updateClientSchema),
   });
 
+  // Session guard: no stored client -> login page; prefill from session
+  useEffect(() => {
+    let stored = null;
+    try {
+      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+    } catch {
+      stored = null;
+    }
+    if (!stored || !stored._id) {
+      navigate("/client/sign-in");
+      return;
+    }
+    setClient(stored);
+    reset({ name: stored.name || "", industry: stored.industry || "", password: "" });
+  }, [navigate, reset]);
+
   const handleUpdateSubmit = async (data) => {
     setServerMessage("");
     setServerError("");
-
     try {
-      // Destructure to separate ID from payload body
-      const { clientId, ...updateData } = data;
-
-      // Backend route: PUT /api/client/update/:clientId
-      const response = await axios.put(`http://localhost:3000/api/client/update/${clientId}`, updateData);
-      
+      setIsSubmitting(true);
+      const payload = { name: data.name, industry: data.industry };
+      if (data.password) payload.password = data.password;
+      const response = await api.put(`/client/update/${client._id}`, payload);
       setServerMessage(response.data.message || "Client profile updated successfully");
+      // Keep the stored session in sync with the updated profile
+      const updatedClient = response.data.client || { ...client, name: data.name, industry: data.industry };
+      localStorage.setItem("trustflow_client", JSON.stringify(updatedClient));
+      setClient(updatedClient);
+      reset({ name: updatedClient.name || "", industry: updatedClient.industry || "", password: "" });
     } catch (err) {
-      setServerError(err.response?.data?.message || "Server error while updating profile");
+      setServerError(err.response?.data?.message || "Something went wrong");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -45,39 +73,26 @@ const UpdateClientProfile = () => {
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
               Client Portal
             </span>
-            <h3 className="fw-bold text-dark">Update Name & Password</h3>
+            <h3 className="fw-bold text-dark">Update Profile</h3>
+            {client && <p className="text-muted small mb-0">Logged in as {client.email}</p>}
           </div>
 
           {/* Form */}
           <form onSubmit={handleSubmit(handleUpdateSubmit)}>
-            
-            {/* Client ID */}
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Client ID (MongoDB ID)</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="Enter client ID" 
-                {...register("clientId")}
-              />
-              {errors.clientId && (
-                <span className="text-danger small">{errors.clientId.message}</span>
-              )}
-            </div>
 
             {/* Client Name */}
             <div className="mb-3">
-              <label className="form-label fw-semibold">New Client Name</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. Ammar" 
+              <label className="form-label fw-semibold">Client Name</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Acme Corp"
                 {...register("name")}
               />
               {errors.name && (
@@ -85,13 +100,27 @@ const UpdateClientProfile = () => {
               )}
             </div>
 
-            {/* Password */}
+            {/* Industry */}
             <div className="mb-3">
-              <label className="form-label fw-semibold">New Password</label>
-              <input 
-                type="password" 
-                className="form-control" 
-                placeholder="Enter new password" 
+              <label className="form-label fw-semibold">Industry / Field</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="E-commerce, Tech, Marketing"
+                {...register("industry")}
+              />
+              {errors.industry && (
+                <span className="text-danger small">{errors.industry.message}</span>
+              )}
+            </div>
+
+            {/* Password (optional) */}
+            <div className="mb-3">
+              <label className="form-label fw-semibold">New Password (optional — khali chhodein to password nahi badlega)</label>
+              <input
+                type="password"
+                className="form-control"
+                placeholder="Enter new password"
                 {...register("password")}
               />
               {errors.password && (
@@ -100,8 +129,8 @@ const UpdateClientProfile = () => {
             </div>
 
             {/* Submit Button */}
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
             >

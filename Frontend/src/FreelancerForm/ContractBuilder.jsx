@@ -1,35 +1,80 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const contractSchema = z.object({
-  title: z.string().min(1, "Contract title is required"),
-  clientEmail: z.string().email("Invalid client email address"),
-  budget: z.coerce.number().min(1, "Budget must be greater than 0"),
-  deadline: z.coerce.number().min(1, "Deadline must be at least 1 day"),
-  description: z.string().min(5, "Description must be at least 5 characters"),
+  clientId: z.string().min(1, "Client ID / Email is required"),
+  contractTitle: z.string().min(1, "Contract title is required"),
+  terms: z.string().min(5, "Terms must be at least 5 characters"),
+  amount: z.coerce.number().min(1, "Amount must be greater than 0"),
 });
 
+const getSession = () => {
+  try {
+    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+  } catch {
+    return null;
+  }
+};
+
 const ContractBuilder = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const navigate = useNavigate();
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors }
   } = useForm({
     resolver: zodResolver(contractSchema),
   });
 
-  const handleContractSubmit = (data) => {
-    console.log("Contract Proposal Data:", data);
+  useEffect(() => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+    }
+  }, [navigate]);
+
+  const handleContractSubmit = async (data) => {
+    const session = getSession();
+    if (!session || !session._id) {
+      navigate("/freelancers/sign-in");
+      return;
+    }
+
+    setServerMessage("");
+    setServerError("");
+    setIsSubmitting(true);
+    try {
+      const res = await api.post("/freelancer/contract", {
+        freelancerId: session._id,
+        clientId: data.clientId,
+        contractTitle: data.contractTitle,
+        terms: data.terms,
+        amount: Number(data.amount),
+      });
+      setServerMessage(res.data.message || "Contract created successfully!");
+      reset();
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Server error while creating contract");
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
@@ -38,82 +83,63 @@ const ContractBuilder = () => {
             <h3 className="fw-bold text-dark">Contract Builder</h3>
           </div>
 
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
-            </div>
-          )}
-
           {/* Form */}
           <form onSubmit={handleSubmit(handleContractSubmit)}>
             <div className="mb-3">
+              <label className="form-label fw-semibold">Client ID / Email</label>
+              <input
+                type="text"
+                className="form-control"
+                placeholder="Client ki ID ya email likhein"
+                {...register("clientId")}
+              />
+              {errors.clientId && (
+                <span className="text-danger small">{errors.clientId.message}</span>
+              )}
+              <small className="text-muted">Client apni dashboard se apni ID dekh sakta hai.</small>
+            </div>
+
+            <div className="mb-3">
               <label className="form-label fw-semibold">Contract Title</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. Website Redesign Project" 
-                {...register("title")}
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Website Redesign Project"
+                {...register("contractTitle")}
               />
-              {errors.title && (
-                <span className="text-danger small">{errors.title.message}</span>
+              {errors.contractTitle && (
+                <span className="text-danger small">{errors.contractTitle.message}</span>
               )}
             </div>
 
             <div className="mb-3">
-              <label className="form-label fw-semibold">Client Email</label>
-              <input 
-                type="email" 
-                className="form-control" 
-                placeholder="client@example.com" 
-                {...register("clientEmail")}
-              />
-              {errors.clientEmail && (
-                <span className="text-danger small">{errors.clientEmail.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Project Budget ($)</label>
-              <input 
-                type="number" 
-                className="form-control" 
-                placeholder="500" 
-                {...register("budget")}
-              />
-              {errors.budget && (
-                <span className="text-danger small">{errors.budget.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Deadline (Days)</label>
-              <input 
-                type="number" 
-                className="form-control" 
-                placeholder="10" 
-                {...register("deadline")}
-              />
-              {errors.deadline && (
-                <span className="text-danger small">{errors.deadline.message}</span>
-              )}
-            </div>
-
-            <div className="mb-3">
-              <label className="form-label fw-semibold">Project Description</label>
-              <textarea 
-                className="form-control" 
-                rows="3" 
-                placeholder="Enter project details and scope..."
-                {...register("description")}
+              <label className="form-label fw-semibold">Terms</label>
+              <textarea
+                className="form-control"
+                rows="3"
+                placeholder="Enter contract terms and scope..."
+                {...register("terms")}
               ></textarea>
-              {errors.description && (
-                <span className="text-danger small">{errors.description.message}</span>
+              {errors.terms && (
+                <span className="text-danger small">{errors.terms.message}</span>
               )}
             </div>
 
-            <button 
-              type="submit" 
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Amount ($)</label>
+              <input
+                type="number"
+                className="form-control"
+                placeholder="500"
+                {...register("amount")}
+              />
+              {errors.amount && (
+                <span className="text-danger small">{errors.amount.message}</span>
+              )}
+            </div>
+
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-trustflow w-100 py-2 fw-bold mt-2 bg-brand-yellow text-dark border-0 shadow-sm"
             >

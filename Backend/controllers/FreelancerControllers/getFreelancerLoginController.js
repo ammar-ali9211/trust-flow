@@ -4,6 +4,10 @@ export async function getFreelancerLogin(req, res) {
     try {
         const { email, password } = req.body;
 
+        if (!email || !password) {
+            return res.status(400).json({ message: "Email and password are required" });
+        }
+
         const freelancer = await Freelancer.findOne({
             email: email.trim().toLowerCase(),
             password: password
@@ -15,9 +19,11 @@ export async function getFreelancerLogin(req, res) {
             });
         }
 
+        const { password: _password, ...safeFreelancer } = freelancer.toObject();
+
         res.status(200).json({
             message: "Freelancer login successful",
-            freelancer
+            freelancer: safeFreelancer
         });
 
     } catch (error) {

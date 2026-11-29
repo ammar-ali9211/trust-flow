@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import './SupportStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
+import api from "../../api.js";
 
 const supportTicketSchema = z.object({
   userRole: z.string().min(1, "Please select a user role"),
@@ -12,23 +13,38 @@ const supportTicketSchema = z.object({
 });
 
 const SupportTicket = () => {
-  const { 
-    register, 
-    handleSubmit, 
-    formState: { errors } 
+  const [serverMessage, setServerMessage] = useState("");
+  const [serverError, setServerError] = useState("");
+
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting }
   } = useForm({
     resolver: zodResolver(supportTicketSchema),
   });
 
-  const handleTicketSubmit = (data) => {
-    console.log("Support Ticket Data:", data);
+  const handleTicketSubmit = async (data) => {
+    setServerMessage("");
+    setServerError("");
+
+    try {
+      // Backend route: POST /api/client/feedback
+      const response = await api.post("/client/feedback", data);
+
+      setServerMessage(response.data.message || "Support ticket submitted successfully!");
+      reset();
+    } catch (err) {
+      setServerError(err.response?.data?.message || "Server error while submitting support ticket");
+    }
   };
 
   return (
     <div className="container min-vh-100 d-flex justify-content-center align-items-center py-5">
       <div className="col-12 col-md-10 col-lg-6">
         <div className="card shadow border-0 p-4 rounded-3">
-          
+
           {/* Header */}
           <div className="text-center mb-4">
             <span className="badge text-dark mb-2 px-3 py-2 rounded-pill fw-bold bg-brand-yellow">
@@ -36,13 +52,6 @@ const SupportTicket = () => {
             </span>
             <h3 className="fw-bold text-dark">Support And Help</h3>
           </div>
-
-          {/* Success / Error Message Banner */}
-          {serverMessage.text && (
-            <div className={`alert ${serverMessage.success ? 'alert-success' : 'alert-danger'} py-2 small text-center`}>
-              {serverMessage.text}
-            </div>
-          )}
 
           {/* Form */}
           <form onSubmit={handleSubmit(handleTicketSubmit)}>
@@ -74,10 +83,10 @@ const SupportTicket = () => {
 
             <div className="mb-3">
               <label className="form-label fw-semibold">Subject / Title</label>
-              <input 
-                type="text" 
-                className="form-control" 
-                placeholder="e.g. Unable to process escrow withdrawal" 
+              <input
+                type="text"
+                className="form-control"
+                placeholder="e.g. Unable to process escrow withdrawal"
                 {...register("subject")}
               />
               {errors.subject && (
@@ -87,9 +96,9 @@ const SupportTicket = () => {
 
             <div className="mb-3">
               <label className="form-label fw-semibold">Detailed Description</label>
-              <textarea 
-                className="form-control" 
-                rows="4" 
+              <textarea
+                className="form-control"
+                rows="4"
                 placeholder="Explain the error or issue in detail..."
                 {...register("description")}
               ></textarea>
@@ -103,8 +112,8 @@ const SupportTicket = () => {
               <input type="file" className="form-control" />
             </div>
 
-            <button 
-              type="submit" 
+            <button
+              type="submit"
               disabled={isSubmitting}
               className="btn btn-trustflow w-100 py-2 fw-bold mt-2 rounded-3 bg-brand-yellow text-dark border-0 shadow-sm"
             >
