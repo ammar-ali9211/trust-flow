@@ -1,4 +1,5 @@
 import Freelancer from "../../models/freelancer.js";
+import { hashPassword } from "../../utils/tokens.js";
 
 export async function updateFreelancerProfile(req, res) {
     try {
@@ -8,7 +9,7 @@ export async function updateFreelancerProfile(req, res) {
         // Update object banayein taake sirf wahi fields update hon jo request mein aayi hain
         const updateData = {};
         if (name) updateData.name = name;
-        if (password) updateData.password = password; // Agar password hashing use kar rahe hain toh yahan bcrypt laga sakte hain
+        if (password) updateData.password = await hashPassword(password);
         if (skills) updateData.skills = skills; // Skills array ko update karega
 
         const updatedFreelancer = await Freelancer.findByIdAndUpdate(

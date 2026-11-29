@@ -1,4 +1,5 @@
 import Client from "../../models/client.js";
+import { signToken, hashPassword } from "../../utils/tokens.js";
 
 export async function addClient(req, res) {
     try {
@@ -23,19 +24,20 @@ export async function addClient(req, res) {
             return res.status(400).json({ message: "Client already exists" });
         }
 
-        client = new Client({ 
-            name: clientName, 
-            industry, 
-            email: normalizedEmail, 
-            password 
+        client = new Client({
+            name: clientName,
+            industry,
+            email: normalizedEmail,
+            password: await hashPassword(password)
         });
-        
+
         await client.save();
 
         const { password: _password, ...safeClient } = client.toObject();
 
         res.status(201).json({
             message: "Client registered successfully",
+            token: signToken({ ...safeClient, role: "client" }),
             client: safeClient
         });
     } catch (error) {

@@ -1,4 +1,5 @@
 import Freelancer from "../../models/freelancer.js";
+import { signToken, hashPassword, checkPassword } from "../../utils/tokens.js";
 
 export async function getFreelancerLogin(req, res) {
     try {
@@ -8,21 +9,25 @@ export async function getFreelancerLogin(req, res) {
             return res.status(400).json({ message: "Email and password are required" });
         }
 
-        const freelancer = await Freelancer.findOne({
-            email: email.trim().toLowerCase(),
-            password: password
-        });
+        const freelancer = await Freelancer.findOne({ email: email.trim().toLowerCase() });
 
-        if (!freelancer) {
+        if (!freelancer || !(await checkPassword(password, freelancer.password))) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
+        }
+
+        // Purana plain-text password tha to usi waqt hash karke save kar do.
+        if (!freelancer.password.startsWith("$2b$")) {
+            freelancer.password = await hashPassword(password);
+            await freelancer.save();
         }
 
         const { password: _password, ...safeFreelancer } = freelancer.toObject();
 
         res.status(200).json({
             message: "Freelancer login successful",
+            token: signToken({ ...safeFreelancer, role: "freelancer" }),
             freelancer: safeFreelancer
         });
 

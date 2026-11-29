@@ -1,4 +1,5 @@
 import Admin from "../../models/admin.js";
+import { signToken, hashPassword, checkPassword } from "../../utils/tokens.js";
 
 export async function adminLogin(req, res) {
     try {
@@ -8,21 +9,25 @@ export async function adminLogin(req, res) {
             return res.status(400).json({ message: "Email and password are required" });
         }
 
-        const admin = await Admin.findOne({
-            email: email.trim().toLowerCase(),
-            password: password
-        });
+        const admin = await Admin.findOne({ email: email.trim().toLowerCase() });
 
-        if (!admin) {
+        if (!admin || !(await checkPassword(password, admin.password))) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
+        }
+
+        // Purana plain-text password tha to usi waqt hash karke save kar do.
+        if (!admin.password.startsWith("$2b$")) {
+            admin.password = await hashPassword(password);
+            await admin.save();
         }
 
         const { password: _password, ...safeAdmin } = admin.toObject();
 
         res.status(200).json({
             message: "Admin login successful",
+            token: signToken({ ...safeAdmin, role: "admin" }),
             admin: safeAdmin
         });
 

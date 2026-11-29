@@ -38,6 +38,9 @@ const ClientSignIn = () => {
       if (res.data.client) {
         localStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
       }
+      if (res.data.token) {
+        localStorage.setItem("trustflow_token", res.data.token);
+      }
       navigate("/client/dashboard");
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");
