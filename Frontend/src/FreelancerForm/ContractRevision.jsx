@@ -151,7 +151,7 @@ const ContractRevision = () => {
               )}
             </div>
 
-            <small className="text-muted d-block mb-2">Sirf Pending contracts edit ho sakte hain — Accept ke baad contract lock ho jata hai.</small>
+            <small className="text-muted d-block mb-2">Only pending contracts can be edited — once accepted, a contract is locked.</small>
 
             <button
               type="submit"

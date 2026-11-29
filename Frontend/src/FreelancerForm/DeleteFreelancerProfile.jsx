@@ -82,7 +82,7 @@ const DeleteFreelancerProfile = () => {
           {/* Form */}
           <form onSubmit={handleDeleteSubmit}>
             <p className="text-muted small text-center">
-              Ye action permanent hai — aapka profile, contracts aur withdrawals delete ho jayenge.
+              This action is permanent — your profile, contracts and withdrawals will be deleted.
             </p>
 
             {/* Submit Button */}

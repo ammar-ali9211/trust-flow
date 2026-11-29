@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
 import api from "../../api.js";
+import { shortId } from "../utils/shortId.js";
 
 const ClientDashboard = () => {
   const navigate = useNavigate();
@@ -92,9 +93,9 @@ const ClientDashboard = () => {
             )}
             {client && (
               <div className="mt-2 small">
-                <span className="text-muted">Your Client ID: </span>
-                <code className="fw-bold">{client._id}</code>
-                <span className="text-muted"> — Freelancer ko contract banane ke liye ye ID ya tumhara email do.</span>
+                <span className="text-muted">Your account: </span>
+                <span className="fw-semibold">{client.email}</span>
+                <span className="text-muted"> {shortId(client._id)}</span>
               </div>
             )}
           </div>
@@ -167,7 +168,7 @@ const ClientDashboard = () => {
                     <Link to="/client/escrow-deposit" className="btn btn-sm btn-outline-dark fw-semibold text-decoration-none">Escrow Deposit</Link>
                   </div>
                   {contracts.length === 0 ? (
-                    <p className="text-muted text-center py-3 mb-0">Abhi koi contract nahi hai</p>
+                    <p className="text-muted text-center py-3 mb-0">No contracts yet</p>
                   ) : (
                     <div className="table-responsive">
                       <table className="table align-middle mb-0">
@@ -185,7 +186,7 @@ const ClientDashboard = () => {
                             <tr key={contract._id}>
                               <td>
                                 <div className="fw-bold text-dark">{contract.contractTitle}</div>
-                                <div className="text-muted small">{contract._id}</div>
+                                <div className="text-muted small" title={contract._id}>{shortId(contract._id)}</div>
                                 {contract.latestSubmission?.deliverableLink && (
                                   <div className="mt-1">
                                     <a href={contract.latestSubmission.deliverableLink} target="_blank" rel="noreferrer" className="small fw-semibold">View Delivery</a>
@@ -235,13 +236,13 @@ const ClientDashboard = () => {
                 <div className="card shadow-sm border-0 rounded-3 p-4">
                   <h5 className="fw-bold text-dark mb-3">My Escrow Deposits</h5>
                   {escrowDeposits.length === 0 ? (
-                    <p className="text-muted text-center py-3 mb-0">Abhi koi escrow deposit nahi hai</p>
+                    <p className="text-muted text-center py-3 mb-0">No escrow deposits yet</p>
                   ) : (
                     <div className="table-responsive">
                       <table className="table align-middle mb-0">
                         <thead className="table-light">
                           <tr>
-                            <th>Contract ID</th>
+                            <th>Contract</th>
                             <th>Amount</th>
                             <th>Status</th>
                           </tr>
@@ -249,7 +250,7 @@ const ClientDashboard = () => {
                         <tbody>
                           {escrowDeposits.map((deposit, index) => (
                             <tr key={deposit.contractId || index}>
-                              <td className="small fw-semibold">{deposit.contractId}</td>
+                              <td className="small fw-semibold" title={deposit.contractId}>{(contracts.find((c) => String(c._id) === String(deposit.contractId))?.contractTitle || "Contract") + " " + shortId(deposit.contractId)}</td>
                               <td>${Number(deposit.amount || 0).toFixed(2)}</td>
                               <td><span className="badge bg-success">{deposit.status || "—"}</span></td>
                             </tr>

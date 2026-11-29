@@ -68,12 +68,12 @@ const DeleteClientProfile = () => {
           {/* Form */}
           <form onSubmit={handleDeleteSubmit}>
             <p className="text-muted small text-center">
-              Ye action permanent hai — aapka profile aur is se jura data delete ho jayega.
+              This action is permanent — your profile and related data will be deleted.
             </p>
 
             {confirmDelete && (
               <div className="alert alert-danger text-center small" role="alert">
-                Kya aap waqai apna profile permanently delete karna chahte hain? Dobara confirm karne ke liye neeche wala button dabayein.
+                Are you sure you want to permanently delete your profile? Click the button below again to confirm.
               </div>
             )}
 

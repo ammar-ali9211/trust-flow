@@ -75,7 +75,7 @@ const PayoutWithdrawalRequest = () => {
     }
 
     if (Number(data.amount) > availableBalance) {
-      setServerError(`Withdrawal amount available balance ($${availableBalance.toLocaleString()}) se zyada nahi ho sakta.`);
+      setServerError(`Withdrawal amount cannot exceed the available balance ($${availableBalance.toLocaleString()}).`);
       return;
     }
 
@@ -127,7 +127,7 @@ const PayoutWithdrawalRequest = () => {
 
             {!loadingBalance && availableBalance === 0 && (
               <div className="alert alert-warning text-center small" role="alert">
-                Abhi koi approved payment nahi hai — payout sirf Approved contracts ke baad milega.
+                No approved payments yet — payouts are only available after contracts are approved.
               </div>
             )}
 

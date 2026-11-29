@@ -103,7 +103,7 @@ const EscrowDeposit = () => {
 
           {noContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi accepted contract nahi hai — pehle dashboard se Pending contract Accept karein, phir escrow deposit kar sakte hain.
+              No accepted contracts yet — please accept a pending contract from your dashboard first, then you can make an escrow deposit.
             </div>
           ) : (
             <form onSubmit={handleSubmit(handleEscrowSubmit)}>

@@ -116,7 +116,7 @@ const UpdateClientProfile = () => {
 
             {/* Password (optional) */}
             <div className="mb-3">
-              <label className="form-label fw-semibold">New Password (optional — khali chhodein to password nahi badlega)</label>
+              <label className="form-label fw-semibold">New Password (optional — leave blank to keep your current password)</label>
               <input
                 type="password"
                 className="form-control"

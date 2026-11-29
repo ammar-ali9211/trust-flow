@@ -98,7 +98,7 @@ const RefundRequest = () => {
 
           {noContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi aisa contract nahi hai jis par refund banta ho — refund sirf Funded ya Under Review contract par hota hai.
+              No contracts are eligible for a refund yet — refunds are only available for Funded or Under Review contracts.
             </div>
           ) : (
             <form onSubmit={handleSubmit(handleRefundSubmit)}>

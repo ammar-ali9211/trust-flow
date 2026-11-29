@@ -7,7 +7,7 @@ import { z } from "zod";
 import api from "../../api.js";
 
 const contractSchema = z.object({
-  clientId: z.string().min(1, "Client ID / Email is required"),
+  clientId: z.string().min(1, "Client email is required"),
   contractTitle: z.string().min(1, "Contract title is required"),
   terms: z.string().min(5, "Terms must be at least 5 characters"),
   amount: z.coerce.number().min(1, "Amount must be greater than 0"),
@@ -86,17 +86,17 @@ const ContractBuilder = () => {
           {/* Form */}
           <form onSubmit={handleSubmit(handleContractSubmit)}>
             <div className="mb-3">
-              <label className="form-label fw-semibold">Client ID / Email</label>
+              <label className="form-label fw-semibold">Client Email</label>
               <input
                 type="text"
                 className="form-control"
-                placeholder="Client ki ID ya email likhein"
+                placeholder="client@example.com"
                 {...register("clientId")}
               />
               {errors.clientId && (
                 <span className="text-danger small">{errors.clientId.message}</span>
               )}
-              <small className="text-muted">Client ki email likho to bhi chalega — system khud us ki ID dhoond lega. Ya Client apni dashboard se apni ID dekh sakta hai.</small>
+              <small className="text-muted">Just the client&apos;s email is enough — no ID needed.</small>
             </div>
 
             <div className="mb-3">
