@@ -12,11 +12,15 @@ import { acceptContract } from "../controllers/ClientControllers/acceptContractC
 import { rejectContract } from "../controllers/ClientControllers/rejectContractController.js";
 import { requestRevision } from "../controllers/ClientControllers/requestRevisionController.js";
 import { requestRefund } from "../controllers/ClientControllers/requestRefundController.js";
+import { authenticate } from "../middleware/auth.js";
 
 const router = express.Router();
 
 router.post("/register", addClient);
 router.post("/login", getClientLogin);
+
+// Neeche wali saari routes sirf logged-in user ke liye hain
+router.use(authenticate);
 router.post("/feedback", addFeedback);
 router.post("/escrow-deposit", addEscrowDeposit);
 router.post("/approve-work", approveWork);

@@ -1,4 +1,5 @@
 import Client from "../../models/client.js";
+import { hashPassword } from "../../utils/tokens.js";
 
 export async function updateClientProfile(req, res) {
     try {
@@ -8,7 +9,7 @@ export async function updateClientProfile(req, res) {
         const updateData = {};
         if (name) updateData.name = name;
         if (industry) updateData.industry = industry;
-        if (password) updateData.password = password;
+        if (password) updateData.password = await hashPassword(password);
 
         const updatedClient = await Client.findByIdAndUpdate(
             clientId,

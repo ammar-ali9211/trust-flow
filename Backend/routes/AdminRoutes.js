@@ -8,11 +8,15 @@ import { getAllUsers } from "../controllers/AdminControllers/getAllUsersControll
 import { getAllDisputes } from "../controllers/AdminControllers/getAllDisputesController.js";
 import { getAllFeedbacks } from "../controllers/AdminControllers/getAllFeedbacksController.js";
 import { createDispute } from "../controllers/AdminControllers/createDisputeController.js";
+import { authenticate, authorizeRole } from "../middleware/auth.js";
 
 const router = express.Router();
 
 // Admin Authentication
 router.post("/login", adminLogin);
+
+// Neeche wali saari routes sirf logged-in Admin ke liye hain
+router.use(authenticate, authorizeRole("admin"));
 
 // Dashboard Stats & Users
 router.get("/stats", getDashboardStats);

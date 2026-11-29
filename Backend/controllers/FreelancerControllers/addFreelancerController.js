@@ -1,4 +1,5 @@
 import Freelancer from "../../models/freelancer.js";
+import { signToken, hashPassword } from "../../utils/tokens.js";
 
 export async function addFreelancer(req, res) {
     try {
@@ -15,13 +16,14 @@ export async function addFreelancer(req, res) {
             return res.status(400).json({ message: "Freelancer already exists" });
         }
 
-        freelancer = new Freelancer({ name, email: normalizedEmail, password });
+        freelancer = new Freelancer({ name, email: normalizedEmail, password: await hashPassword(password) });
         await freelancer.save();
 
         const { password: _password, ...safeFreelancer } = freelancer.toObject();
 
         res.status(201).json({
             message: "Freelancer registered successfully",
+            token: signToken({ ...safeFreelancer, role: "freelancer" }),
             freelancer: safeFreelancer
         });
     } catch (error) {
