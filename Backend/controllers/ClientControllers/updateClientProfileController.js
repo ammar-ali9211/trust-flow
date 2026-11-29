@@ -17,7 +17,7 @@ export async function updateClientProfile(req, res) {
         );
 
         if (!updatedClient) {
-            return res.status(404).json({ message: "Client ID database mein nahi mili!" });
+            return res.status(404).json({ message: "Client not found" });
         }
 
         const { password: _password, ...safeClient } = updatedClient.toObject();

@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import api from "../../api.js";
+import { shortId } from "../utils/shortId.js";
 
 // Zod Validation Schema
 // Note: backend ke paas evidence ke liye alag field nahi hai, is liye
@@ -135,7 +136,7 @@ const DisputeEvidenceUpdate = () => {
               <option value="">Select a dispute</option>
               {disputes.map((d) => (
                 <option key={d._id} value={d._id}>
-                  {d._id} — Contract: {d.contractId || "-"} ({d.status || "no status"})
+                  Dispute {shortId(d._id)} — Contract {shortId(d.contractId)} ({d.status || "no status"})
                 </option>
               ))}
             </select>
@@ -150,8 +151,8 @@ const DisputeEvidenceUpdate = () => {
           {/* Chune hue dispute ki asal details (backend se) */}
           {selectedDispute && (
             <div className="bg-light rounded-3 p-3 mb-3 border">
-              <p className="small mb-1"><strong>Dispute ID:</strong> {selectedDispute._id}</p>
-              <p className="small mb-1"><strong>Contract ID:</strong> {selectedDispute.contractId || "-"}</p>
+              <p className="small mb-1"><strong>Dispute:</strong> <span title={selectedDispute._id}>{shortId(selectedDispute._id)}</span></p>
+              <p className="small mb-1"><strong>Contract:</strong> <span title={selectedDispute.contractId || ""}>{shortId(selectedDispute.contractId)}</span></p>
               <p className="small mb-1"><strong>Current Status:</strong> {selectedDispute.status || "-"}</p>
               <p className="small mb-0"><strong>Existing Notes:</strong> {selectedDispute.resolutionNotes || "-"}</p>
             </div>

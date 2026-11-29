@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import './AdminStyle.css';
 import { useNavigate, Link } from "react-router-dom";
 import api from "../../api.js";
+import { shortId } from "../utils/shortId.js";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -295,8 +296,8 @@ const AdminDashboard = () => {
               <table className="table align-middle">
                 <thead className="table-light">
                   <tr>
-                    <th>Dispute ID</th>
-                    <th>Contract ID</th>
+                    <th>Dispute</th>
+                    <th>Contract</th>
                     <th>Status</th>
                     <th>Resolution Notes</th>
                   </tr>
@@ -304,8 +305,8 @@ const AdminDashboard = () => {
                 <tbody>
                   {disputes.map((d) => (
                     <tr key={d._id}>
-                      <td>{d._id}</td>
-                      <td>{d.contractId || "-"}</td>
+                      <td title={d._id}>{shortId(d._id)}</td>
+                      <td title={d.contractId || ""}>{shortId(d.contractId)}</td>
                       <td><span className="badge bg-secondary">{d.status || "-"}</span></td>
                       <td>{d.resolutionNotes || "-"}</td>
                     </tr>

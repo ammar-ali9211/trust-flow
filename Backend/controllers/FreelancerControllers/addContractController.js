@@ -10,7 +10,7 @@ export async function addContract(req, res) {
         }
 
         if (!clientId) {
-            return res.status(400).json({ message: "Client ID or email is required" });
+            return res.status(400).json({ message: "Client email is required" });
         }
 
         // Freelancer ko ID ya Email se find karein

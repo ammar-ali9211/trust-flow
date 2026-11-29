@@ -19,7 +19,7 @@ export async function updateFreelancerProfile(req, res) {
 
         // Agar database mein yeh ID mojood nahi hai
         if (!updatedFreelancer) {
-            return res.status(404).json({ message: "Freelancer ID database mein nahi mili!" });
+            return res.status(404).json({ message: "Freelancer not found" });
         }
 
         const { password: _password, ...safeFreelancer } = updatedFreelancer.toObject();

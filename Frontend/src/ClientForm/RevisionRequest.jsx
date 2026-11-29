@@ -101,7 +101,7 @@ const RevisionRequest = () => {
 
           {noContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi kaam review mein nahi hai — revision sirf us kaam par mangi ja sakti hai jo Freelancer ne submit kiya ho.
+              No work is under review yet — a revision can only be requested for work the freelancer has submitted.
             </div>
           ) : (
             <form onSubmit={handleSubmit(handleRevisionSubmit)}>

@@ -153,7 +153,7 @@ const WorkApprovalFeedback = () => {
           <h5 className="fw-bold text-dark mb-3">Approve Work</h5>
           {noApprovableContracts ? (
             <div className="alert alert-warning text-center small" role="alert">
-              Abhi koi kaam review ke liye nahi aaya hai. Jab Freelancer kaam submit karega to contract "Under Review" hoga, tab hi aap approve karke payment release kar sakte hain.
+              No work has been submitted for review yet. When the freelancer submits work, the contract will become "Under Review" and you can approve it to release the payment.
             </div>
           ) : (
             <form onSubmit={handleApproveSubmit(handleApprovalSubmit)}>
@@ -213,7 +213,7 @@ const WorkApprovalFeedback = () => {
           <h5 className="fw-bold text-dark mb-3">Send Feedback</h5>
           {!hasApprovedContract ? (
             <div className="alert alert-info text-center small" role="alert">
-              Feedback order complete hone ke baad dein — abhi aap ka koi Approved contract nahi hai.
+              Please give feedback after an order is complete — you have no approved contracts yet.
             </div>
           ) : (
           <form onSubmit={handleFeedbackSubmit(handleFeedbackFormSubmit)}>

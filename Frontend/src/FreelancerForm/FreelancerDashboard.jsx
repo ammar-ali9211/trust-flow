@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
 import api from "../../api.js";
+import { shortId } from "../utils/shortId.js";
 
 const getSession = () => {
   try {
@@ -171,7 +172,7 @@ const FreelancerDashboard = () => {
               </div>
 
               {contracts.length === 0 ? (
-                <p className="text-muted text-center py-4 mb-0">Abhi koi contract nahi hai</p>
+                <p className="text-muted text-center py-4 mb-0">No contracts yet</p>
               ) : (
                 <div className="table-responsive">
                   <table className="table align-middle mb-0">
@@ -193,22 +194,22 @@ const FreelancerDashboard = () => {
                               <div className="text-muted small fw-normal mt-1">Client revision notes: {contract.revisionNotes}</div>
                             )}
                           </td>
-                          <td className="small fw-semibold">{contract.clientId}</td>
+                          <td className="small fw-semibold" title={contract.clientId}>{contract.clientName || contract.clientEmail || shortId(contract.clientId)}</td>
                           <td>${Number(contract.amount || 0).toLocaleString()}</td>
                           <td>
                             <span className="badge bg-warning text-dark">{contract.status || "pending"}</span>
                           </td>
                           <td>
                             {contract.status === "Pending" ? (
-                              <span className="text-muted small">Client ke jawab ka intezar</span>
+                              <span className="text-muted small">Waiting for client</span>
                             ) : contract.status === "Accepted" ? (
-                              <span className="text-muted small">Escrow ka intezar</span>
+                              <span className="text-muted small">Waiting for escrow</span>
                             ) : contract.status === "Funded" || contract.status === "Active" ? (
                               <Link to="/freelancers/work-submission" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">
                                 Submit Work
                               </Link>
                             ) : contract.status === "Under Review" ? (
-                              <span className="text-muted small">Review ka intezar</span>
+                              <span className="text-muted small">Waiting for review</span>
                             ) : contract.status === "Revision Requested" ? (
                               <Link to="/freelancers/work-submission" className="btn btn-sm btn-dark px-3 py-1 fw-bold rounded-2 text-decoration-none">
                                 Resubmit Work
