@@ -14,4 +14,18 @@ api.interceptors.request.use((config) => {
   return config;
 });
 
+// Token expire ya galat ho (401) to purana token hata do, taake
+// ProtectedRoute user ko dobara sign-in par bhej de. Login khud
+// 401 deta hai jab password galat ho — tab bhi koi token nahi hota,
+// is liye ye wahan kuch nahi bigadta.
+api.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    if (error.response && error.response.status === 401) {
+      localStorage.removeItem("trustflow_token");
+    }
+    return Promise.reject(error);
+  }
+);
+
 export default api;

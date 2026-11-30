@@ -48,6 +48,9 @@ import AdminDeleteUser from "./AdminForm/AdminDeleteUser";
 // Support
 import SupportTicket from "./SupportHelpCenter/SupportTicket";
 
+// Route guard - Bistro ke RoutesProtection jaisa
+import ProtectedRoute from "./RoutesProtection/ProtectedRoute";
+
 // -------------------------
 // Layout - sirf Header + Outlet + Footer
 // Pehle yahan AdminDashboard aur FreelancerDashboard har page par
@@ -84,37 +87,37 @@ const router = createBrowserRouter([
       // Landing pages
       { path: "features", element: <Features /> },
       { path: "howitswork", element: <HowItsWork /> },
-      { path: "escrowdeal", element: <EscrowDeposit /> },
+      { path: "escrowdeal", element: <ProtectedRoute role="client"><EscrowDeposit /></ProtectedRoute> },
 
       // Freelancer / Seller
       { path: "freelancers", element: <FreelancerLoginRegister /> },
       { path: "freelancers/sign-in", element: <FreelancerSignIn /> },
-      { path: "freelancers/dashboard", element: <FreelancerDashboard /> },
-      { path: "freelancers/contract-builder", element: <ContractBuilder /> },
-      { path: "freelancers/contract-revision", element: <ContractRevision /> },
-      { path: "freelancers/work-submission", element: <WorkSubmission /> },
-      { path: "freelancers/payout-withdrawal", element: <PayoutWithdrawalRequest /> },
-      { path: "freelancers/update-profile", element: <UpdateFreelancerProfile /> },
-      { path: "freelancers/delete-profile", element: <DeleteFreelancerProfile /> },
+      { path: "freelancers/dashboard", element: <ProtectedRoute role="freelancer"><FreelancerDashboard /></ProtectedRoute> },
+      { path: "freelancers/contract-builder", element: <ProtectedRoute role="freelancer"><ContractBuilder /></ProtectedRoute> },
+      { path: "freelancers/contract-revision", element: <ProtectedRoute role="freelancer"><ContractRevision /></ProtectedRoute> },
+      { path: "freelancers/work-submission", element: <ProtectedRoute role="freelancer"><WorkSubmission /></ProtectedRoute> },
+      { path: "freelancers/payout-withdrawal", element: <ProtectedRoute role="freelancer"><PayoutWithdrawalRequest /></ProtectedRoute> },
+      { path: "freelancers/update-profile", element: <ProtectedRoute role="freelancer"><UpdateFreelancerProfile /></ProtectedRoute> },
+      { path: "freelancers/delete-profile", element: <ProtectedRoute role="freelancer"><DeleteFreelancerProfile /></ProtectedRoute> },
 
       // Client
       { path: "client", element: <ClientLoginRegister /> },
       { path: "client/sign-in", element: <ClientSignIn /> },
-      { path: "client/dashboard", element: <ClientDashboard /> },
-      { path: "client/escrow-deposit", element: <EscrowDeposit /> },
-      { path: "client/refund-request", element: <RefundRequest /> },
-      { path: "client/revision-request", element: <RevisionRequest /> },
-      { path: "client/work-approval", element: <WorkApprovalFeedback /> },
-      { path: "client/update-profile", element: <UpdateClientProfile /> },
-      { path: "client/delete-profile", element: <DeleteClientProfile /> },
+      { path: "client/dashboard", element: <ProtectedRoute role="client"><ClientDashboard /></ProtectedRoute> },
+      { path: "client/escrow-deposit", element: <ProtectedRoute role="client"><EscrowDeposit /></ProtectedRoute> },
+      { path: "client/refund-request", element: <ProtectedRoute role="client"><RefundRequest /></ProtectedRoute> },
+      { path: "client/revision-request", element: <ProtectedRoute role="client"><RevisionRequest /></ProtectedRoute> },
+      { path: "client/work-approval", element: <ProtectedRoute role="client"><WorkApprovalFeedback /></ProtectedRoute> },
+      { path: "client/update-profile", element: <ProtectedRoute role="client"><UpdateClientProfile /></ProtectedRoute> },
+      { path: "client/delete-profile", element: <ProtectedRoute role="client"><DeleteClientProfile /></ProtectedRoute> },
 
       // Admin - sirf direct /admin URL se, main page par is ka button/link nahi hai
       // Admin ka register route kahin nahi hai
       { path: "admin", element: <AdminLogin /> },
-      { path: "admin/dashboard", element: <AdminDashboard /> },
-      { path: "admin/dispute-resolution", element: <AdminDisputeResolution /> },
-      { path: "admin/dispute-evidence", element: <DisputeEvidenceUpdate /> },
-      { path: "admin/delete-user", element: <AdminDeleteUser /> },
+      { path: "admin/dashboard", element: <ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute> },
+      { path: "admin/dispute-resolution", element: <ProtectedRoute role="admin"><AdminDisputeResolution /></ProtectedRoute> },
+      { path: "admin/dispute-evidence", element: <ProtectedRoute role="admin"><DisputeEvidenceUpdate /></ProtectedRoute> },
+      { path: "admin/delete-user", element: <ProtectedRoute role="admin"><AdminDeleteUser /></ProtectedRoute> },
 
       // Support
       { path: "support", element: <SupportTicket /> },
