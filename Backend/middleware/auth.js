@@ -20,11 +20,13 @@ export function authenticate(req, res, next) {
     }
 }
 
-// Authorization: sirf bataya hua role hi aage ja sakta hai.
-// Role match na kare -> 403
-export function authorizeRole(role) {
+// Authorization: sirf bataye hue roles hi aage ja sakte hain.
+// Bistro ke authorizeRole(...allowedRoles) jaisa — ek ya zyada
+// roles de sakte ho, jaise authorizeRole("admin") ya
+// authorizeRole("client", "freelancer"). Role match na kare -> 403
+export function authorizeRole(...allowedRoles) {
     return function (req, res, next) {
-        if (!req.user || req.user.role !== role) {
+        if (!req.user || !allowedRoles.includes(req.user.role)) {
             return res.status(403).json({ message: "Access denied" });
         }
         next();
