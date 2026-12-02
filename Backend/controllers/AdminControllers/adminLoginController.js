@@ -12,22 +12,7 @@ export async function adminLogin(req, res) {
 
         const admin = await Admin.findOne({ email: email.trim().toLowerCase() });
 
-        // bcrypt seedha controller mein (Bistro ke adminLogin jaisa).
-        // Purana plain-text password ho to plain match karke hash upgrade kar do.
-        let passwordOk = false;
-        if (admin) {
-            const storedPassword = admin.password;
-            const storedIsHash = storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$");
-            if (storedIsHash) {
-                passwordOk = await bcrypt.compare(password, storedPassword);
-            } else if (password === storedPassword) {
-                passwordOk = true;
-                admin.password = await bcrypt.hash(password, 10);
-                await admin.save();
-            }
-        }
-
-        if (!admin || !passwordOk) {
+        if (!admin || !await bcrypt.compare(password, admin.password)) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });

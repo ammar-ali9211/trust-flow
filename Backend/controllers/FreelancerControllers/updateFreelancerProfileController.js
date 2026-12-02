@@ -29,11 +29,7 @@ export async function updateFreelancerProfile(req, res) {
                 return res.status(404).json({ message: "Freelancer not found" });
             }
 
-            const storedPassword = freelancer.password;
-            const storedIsHash = storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$");
-            const isPasswordCorrect = storedIsHash
-                ? await bcrypt.compare(currentPassword, storedPassword)
-                : currentPassword === storedPassword;
+            const isPasswordCorrect = await bcrypt.compare(currentPassword, freelancer.password);
 
             if (!isPasswordCorrect) {
                 return res.status(400).json({ message: "Current password is incorrect." });
