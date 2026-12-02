@@ -1,6 +1,6 @@
 import Admin from "../../models/admin.js";
 import bcrypt from "bcrypt";
-import { generateToken, hashPassword, isHashed } from "../../utils/tokens.js";
+import { generateToken } from "../../utils/tokens.js";
 
 export async function adminLogin(req, res) {
     try {
@@ -16,11 +16,13 @@ export async function adminLogin(req, res) {
         // Purana plain-text password ho to plain match karke hash upgrade kar do.
         let passwordOk = false;
         if (admin) {
-            if (isHashed(admin.password)) {
-                passwordOk = await bcrypt.compare(password, admin.password);
-            } else if (password === admin.password) {
+            const storedPassword = admin.password;
+            const storedIsHash = storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$");
+            if (storedIsHash) {
+                passwordOk = await bcrypt.compare(password, storedPassword);
+            } else if (password === storedPassword) {
                 passwordOk = true;
-                admin.password = await hashPassword(password);
+                admin.password = await bcrypt.hash(password, 10);
                 await admin.save();
             }
         }

@@ -1,5 +1,6 @@
 import Client from "../../models/client.js";
-import { generateToken, hashPassword } from "../../utils/tokens.js";
+import bcrypt from "bcrypt";
+import { generateToken } from "../../utils/tokens.js";
 
 export async function addClient(req, res) {
     try {
@@ -26,7 +27,7 @@ export async function addClient(req, res) {
             name: clientName,
             industry,
             email: normalizedEmail,
-            password: await hashPassword(password)
+            password: await bcrypt.hash(password, 12)
         });
 
         await client.save();

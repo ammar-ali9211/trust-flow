@@ -1,6 +1,6 @@
 import Freelancer from "../../models/freelancer.js";
 import bcrypt from "bcrypt";
-import { generateToken, hashPassword, isHashed } from "../../utils/tokens.js";
+import { generateToken } from "../../utils/tokens.js";
 
 export async function getFreelancerLogin(req, res) {
     try {
@@ -16,11 +16,13 @@ export async function getFreelancerLogin(req, res) {
         // Purana plain-text password ho to plain match karke hash upgrade kar do.
         let passwordOk = false;
         if (freelancer) {
-            if (isHashed(freelancer.password)) {
-                passwordOk = await bcrypt.compare(password, freelancer.password);
-            } else if (password === freelancer.password) {
+            const storedPassword = freelancer.password;
+            const storedIsHash = storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$");
+            if (storedIsHash) {
+                passwordOk = await bcrypt.compare(password, storedPassword);
+            } else if (password === storedPassword) {
                 passwordOk = true;
-                freelancer.password = await hashPassword(password);
+                freelancer.password = await bcrypt.hash(password, 10);
                 await freelancer.save();
             }
         }

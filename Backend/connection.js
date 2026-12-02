@@ -10,7 +10,7 @@ import adminRoutes from "./routes/AdminRoutes.js";
 import clientRoutes from "./routes/ClientRoutes.js";
 import freelancerRoutes from "./routes/FreelancerRoutes.js";
 import Admin from "./models/admin.js";
-import { hashPassword } from "./utils/tokens.js";
+import bcrypt from "bcrypt";
 
 const app = express();
 
@@ -42,7 +42,7 @@ async function seedAdmin() {
 
         const admin = new Admin({
             email: adminEmail,
-            password: await hashPassword(adminPassword),
+            password: await bcrypt.hash(adminPassword, 12),
             disputes: [],
             supportTickets: [],
             feedbacks: []
