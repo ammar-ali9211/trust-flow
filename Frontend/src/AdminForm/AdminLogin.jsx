@@ -9,7 +9,7 @@ import { adminLogin } from "../Services/AdminService.js";
 // Zod Validation Schema
 const adminLoginSchema = z.object({
   email: z.string().email("Invalid admin email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
+  password: z.string().min(8, "Password must be at least 8 characters").max(128, "Password cannot exceed 128 characters"),
 });
 
 const AdminLogin = () => {

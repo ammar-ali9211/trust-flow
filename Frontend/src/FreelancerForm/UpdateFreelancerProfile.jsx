@@ -8,14 +8,19 @@ import { getFreelancerProfile, updateFreelancerProfile } from "../Services/Freel
 
 // Zod Validation Schema for Freelancer Name, Password & Skills Update
 // Password optional hai: khaali chhoro to password change nahi hoga.
+// Naya password tabhi badle jab current password bhi diya ho (Bistro jaisa).
 const updateFreelancerSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
+  currentPassword: z.string().optional(),
   password: z.string().optional().refine(
-    (val) => !val || val.length >= 6,
-    { message: "Password must be at least 6 characters" }
+    (val) => !val || (val.length >= 8 && val.length <= 50),
+    { message: "New password must be 8 to 50 characters" }
   ),
   skills: z.string().min(2, "Skills are required (comma separated)"),
-});
+}).refine(
+  (data) => !data.password || (data.currentPassword && data.currentPassword.length > 0),
+  { message: "Current password is required to change your password", path: ["currentPassword"] }
+);
 
 const getSession = () => {
   try {
@@ -83,6 +88,7 @@ const UpdateFreelancerProfile = () => {
       // Password sirf tab bhejo jab user ne naya password likha ho
       if (data.password) {
         payload.password = data.password;
+        payload.currentPassword = data.currentPassword;
       }
 
       // Backend route: PUT /api/freelancer/update/:freelancerId
@@ -127,6 +133,20 @@ const UpdateFreelancerProfile = () => {
               />
               {errors.name && (
                 <span className="text-danger small">{errors.name.message}</span>
+              )}
+            </div>
+
+            {/* Current Password (naya password badalne ke liye zaroori) */}
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Current Password (required only to change password)</label>
+              <input
+                type="password"
+                className="form-control"
+                placeholder="Enter your current password"
+                {...register("currentPassword")}
+              />
+              {errors.currentPassword && (
+                <span className="text-danger small">{errors.currentPassword.message}</span>
               )}
             </div>
 

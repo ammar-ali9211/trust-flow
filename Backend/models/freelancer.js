@@ -1,8 +1,8 @@
 import mongoose from "mongoose";
 
 const freelancerSchema = new mongoose.Schema({
-    name: { type: String, required: true },
-    email: { type: String, required: true, unique: true },
+    name: { type: String, required: true, trim: true, minlength: 2, maxlength: 50 },
+    email: { type: String, required: true, unique: true, trim: true, lowercase: true, maxlength: 254 },
     password: { type: String, required: true },
     skills: [String],
     contracts: [{

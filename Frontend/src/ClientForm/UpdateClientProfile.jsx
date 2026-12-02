@@ -7,13 +7,18 @@ import { z } from "zod";
 import { updateClientProfile } from "../Services/ClientService.js";
 
 // Zod Validation Schema for Profile Update (password optional)
+// Naya password tabhi badle jab current password bhi diya ho (Bistro jaisa)
 const updateClientSchema = z.object({
   name: z.string().min(2, "Client name must be at least 2 characters"),
   industry: z.string().min(1, "Industry / Field is required"),
+  currentPassword: z.string().optional(),
   password: z.string().optional(),
 }).refine(
-  (data) => !data.password || data.password.length >= 6,
-  { message: "Password must be at least 6 characters", path: ["password"] }
+  (data) => !data.password || (data.password.length >= 8 && data.password.length <= 50),
+  { message: "New password must be 8 to 50 characters", path: ["password"] }
+).refine(
+  (data) => !data.password || (data.currentPassword && data.currentPassword.length > 0),
+  { message: "Current password is required to change your password", path: ["currentPassword"] }
 );
 
 const UpdateClientProfile = () => {
@@ -45,7 +50,7 @@ const UpdateClientProfile = () => {
       return;
     }
     setClient(stored);
-    reset({ name: stored.name || "", industry: stored.industry || "", password: "" });
+    reset({ name: stored.name || "", industry: stored.industry || "", currentPassword: "", password: "" });
   }, [navigate, reset]);
 
   const handleUpdateSubmit = async (data) => {
@@ -54,14 +59,17 @@ const UpdateClientProfile = () => {
     try {
       setIsSubmitting(true);
       const payload = { name: data.name, industry: data.industry };
-      if (data.password) payload.password = data.password;
+      if (data.password) {
+        payload.password = data.password;
+        payload.currentPassword = data.currentPassword;
+      }
       const response = await updateClientProfile(client._id, payload);
       setServerMessage(response.data.message || "Client profile updated successfully");
       // Keep the stored session in sync with the updated profile
       const updatedClient = response.data.client || { ...client, name: data.name, industry: data.industry };
       sessionStorage.setItem("trustflow_client", JSON.stringify(updatedClient));
       setClient(updatedClient);
-      reset({ name: updatedClient.name || "", industry: updatedClient.industry || "", password: "" });
+      reset({ name: updatedClient.name || "", industry: updatedClient.industry || "", currentPassword: "", password: "" });
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");
     } finally {
@@ -111,6 +119,20 @@ const UpdateClientProfile = () => {
               />
               {errors.industry && (
                 <span className="text-danger small">{errors.industry.message}</span>
+              )}
+            </div>
+
+            {/* Current Password (naya password badalne ke liye zaroori) */}
+            <div className="mb-3">
+              <label className="form-label fw-semibold">Current Password (required only to change password)</label>
+              <input
+                type="password"
+                className="form-control"
+                placeholder="Enter your current password"
+                {...register("currentPassword")}
+              />
+              {errors.currentPassword && (
+                <span className="text-danger small">{errors.currentPassword.message}</span>
               )}
             </div>
 
