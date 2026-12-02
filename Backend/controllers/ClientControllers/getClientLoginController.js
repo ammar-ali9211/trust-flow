@@ -1,5 +1,6 @@
 import Client from "../../models/client.js";
-import { signToken, hashPassword, checkPassword, isHashed } from "../../utils/tokens.js";
+import bcrypt from "bcrypt";
+import { generateToken, hashPassword, isHashed } from "../../utils/tokens.js";
 
 export async function getClientLogin(req, res) {
     try {
@@ -11,23 +12,31 @@ export async function getClientLogin(req, res) {
 
         const client = await Client.findOne({ email: email.trim().toLowerCase() });
 
-        if (!client || !(await checkPassword(password, client.password))) {
+        // bcrypt seedha controller mein (Bistro ke adminLogin jaisa).
+        // Purana plain-text password ho to plain match karke hash upgrade kar do.
+        let passwordOk = false;
+        if (client) {
+            if (isHashed(client.password)) {
+                passwordOk = await bcrypt.compare(password, client.password);
+            } else if (password === client.password) {
+                passwordOk = true;
+                client.password = await hashPassword(password);
+                await client.save();
+            }
+        }
+
+        if (!client || !passwordOk) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
-        }
-
-        // Purana plain-text password tha to usi waqt hash karke save kar do.
-        if (!isHashed(client.password)) {
-            client.password = await hashPassword(password);
-            await client.save();
         }
 
         const { password: _password, ...safeClient } = client.toObject();
 
         res.status(200).json({
             message: "Client login successful",
-            token: signToken({ ...safeClient, role: "client" }),
+            token: generateToken(client._id, "client", client.email),
+            user: { ...safeClient, role: "client" },
             client: safeClient
         });
 

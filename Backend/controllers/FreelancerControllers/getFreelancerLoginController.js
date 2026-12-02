@@ -1,5 +1,6 @@
 import Freelancer from "../../models/freelancer.js";
-import { signToken, hashPassword, checkPassword, isHashed } from "../../utils/tokens.js";
+import bcrypt from "bcrypt";
+import { generateToken, hashPassword, isHashed } from "../../utils/tokens.js";
 
 export async function getFreelancerLogin(req, res) {
     try {
@@ -11,23 +12,31 @@ export async function getFreelancerLogin(req, res) {
 
         const freelancer = await Freelancer.findOne({ email: email.trim().toLowerCase() });
 
-        if (!freelancer || !(await checkPassword(password, freelancer.password))) {
+        // bcrypt seedha controller mein (Bistro ke adminLogin jaisa).
+        // Purana plain-text password ho to plain match karke hash upgrade kar do.
+        let passwordOk = false;
+        if (freelancer) {
+            if (isHashed(freelancer.password)) {
+                passwordOk = await bcrypt.compare(password, freelancer.password);
+            } else if (password === freelancer.password) {
+                passwordOk = true;
+                freelancer.password = await hashPassword(password);
+                await freelancer.save();
+            }
+        }
+
+        if (!freelancer || !passwordOk) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
-        }
-
-        // Purana plain-text password tha to usi waqt hash karke save kar do.
-        if (!isHashed(freelancer.password)) {
-            freelancer.password = await hashPassword(password);
-            await freelancer.save();
         }
 
         const { password: _password, ...safeFreelancer } = freelancer.toObject();
 
         res.status(200).json({
             message: "Freelancer login successful",
-            token: signToken({ ...safeFreelancer, role: "freelancer" }),
+            token: generateToken(freelancer._id, "freelancer", freelancer.email),
+            user: { ...safeFreelancer, role: "freelancer" },
             freelancer: safeFreelancer
         });
 

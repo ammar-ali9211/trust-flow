@@ -6,11 +6,11 @@ import bcrypt from "bcrypt";
 // Real project mein .env mein apna lamba secret zaroor likho.
 const JWT_SECRET = process.env.JWT_SECRET || "trustflow-dev-secret";
 
-// Login/register ke baad token banata hai.
+// Login/register ke baad token banata hai (Bistro ke generateToken jaisa).
 // Token mein sirf id, role aur email hoti hai — password kabhi nahi.
-export function signToken(user) {
+export function generateToken(id, role, email) {
     return jwt.sign(
-        { id: user._id, role: user.role, email: user.email },
+        { id: id, role: role, email: email },
         JWT_SECRET,
         { expiresIn: "1d" }
     );
