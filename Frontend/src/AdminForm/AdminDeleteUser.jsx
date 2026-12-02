@@ -36,15 +36,17 @@ const AdminDeleteUser = () => {
     }
   });
 
-  // Admin session guard — login na ho to /admin (login) par bhej do
+  // Admin session guard — login na ho (session ya token na ho)
+  // to /admin (login) par bhej do. AdminDashboard jaisa hi check.
   useEffect(() => {
-    if (!sessionStorage.getItem("trustflow_admin")) {
+    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("trustflow_token")) {
       navigate("/admin");
     }
   }, [navigate]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_admin");
+    sessionStorage.removeItem("trustflow_token");
     navigate("/admin");
   };
 
