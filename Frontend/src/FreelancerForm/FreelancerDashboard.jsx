@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
-import { getFreelancerProfile, getFreelancerContracts } from "../Services/FreelancerApi.js";
+import { getFreelancerProfileAxiosFunction, getFreelancerContractsAxiosFunction } from "../Services/FreelancerApi.js";
 
 const getSession = () => {
   try {
@@ -20,17 +20,17 @@ const FreelancerDashboard = () => {
 
   useEffect(() => {
     const session = getSession();
-    if (!session || !session._id || !sessionStorage.getItem("trustflow_freelancer_token")) {
+    if (!session || !session._id || !sessionStorage.getItem("freelancerToken")) {
       navigate("/freelancers/sign-in");
       return;
     }
 
     const loadDashboard = async () => {
       try {
-        const profileRes = await getFreelancerProfile(session._id);
+        const profileRes = await getFreelancerProfileAxiosFunction(session._id);
         setFreelancer(profileRes.data.freelancer || session);
 
-        const contractsRes = await getFreelancerContracts(session._id);
+        const contractsRes = await getFreelancerContractsAxiosFunction(session._id);
         setContracts(contractsRes.data.contracts || []);
       } catch (err) {
         setServerError(err.response?.data?.message || "Server error while loading dashboard");
@@ -44,7 +44,7 @@ const FreelancerDashboard = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_freelancer");
-    sessionStorage.removeItem("trustflow_freelancer_token");
+    sessionStorage.removeItem("freelancerToken");
     navigate("/freelancers");
   };
 

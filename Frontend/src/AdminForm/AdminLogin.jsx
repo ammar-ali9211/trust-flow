@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { adminLogin } from "../Services/AdminApi.js";
+import { adminLoginAxiosFunction } from "../Services/AdminApi.js";
 
 // Zod Validation Schema
 const adminLoginSchema = z.object({
@@ -35,7 +35,7 @@ const AdminLogin = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await adminLogin({
+      const res = await adminLoginAxiosFunction({
         email: data.email,
         password: data.password,
       });
@@ -43,7 +43,7 @@ const AdminLogin = () => {
       // Admin session save karo (sirf admin object, password kabhi save mat karo)
       sessionStorage.setItem("trustflow_admin", JSON.stringify(res.data.admin));
       if (res.data.token) {
-        sessionStorage.setItem("trustflow_admin_token", res.data.token);
+        sessionStorage.setItem("adminToken", res.data.token);
       }
       navigate("/admin/dashboard");
     } catch (err) {

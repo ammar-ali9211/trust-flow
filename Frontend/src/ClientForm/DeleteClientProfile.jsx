@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
-import { deleteClientProfile } from "../Services/ClientApi.js";
+import { deleteClientProfileAxiosFunction } from "../Services/ClientApi.js";
 
 const DeleteClientProfile = () => {
   const navigate = useNavigate();
@@ -36,7 +36,7 @@ const DeleteClientProfile = () => {
     }
     try {
       setIsSubmitting(true);
-      const response = await deleteClientProfile(client._id);
+      const response = await deleteClientProfileAxiosFunction(client._id);
       setServerMessage(response.data.message || "Client profile deleted successfully");
       sessionStorage.removeItem("trustflow_client");
       navigate("/client");

@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getClientContracts, requestRefund } from "../Services/ClientApi.js";
+import { getClientContractsAxiosFunction, requestRefundAxiosFunction } from "../Services/ClientApi.js";
 
 const refundRequestSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),
@@ -50,7 +50,7 @@ const RefundRequest = () => {
     const loadContracts = async () => {
       setLoadingContracts(true);
       try {
-        const res = await getClientContracts(client._id);
+        const res = await getClientContractsAxiosFunction(client._id);
         // Dispute sirf us contract par jis par escrow paisa atka ho.
         setContracts((res.data.contracts || []).filter((c) => ["Accepted", "Funded", "Active", "Under Review", "Revision Requested"].includes(c.status)));
       } catch (err) {
@@ -67,7 +67,7 @@ const RefundRequest = () => {
     setServerError("");
     try {
       setIsSubmitting(true);
-      const res = await requestRefund({
+      const res = await requestRefundAxiosFunction({
         contractId: data.contractId,
         clientEmail: client.email,
         reason: data.reason,

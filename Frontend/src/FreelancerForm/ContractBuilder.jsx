@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { addContract } from "../Services/FreelancerApi.js";
+import { addContractAxiosFunction } from "../Services/FreelancerApi.js";
 
 const contractSchema = z.object({
   clientId: z.string().min(1, "Client email is required"),
@@ -54,7 +54,7 @@ const ContractBuilder = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await addContract({
+      const res = await addContractAxiosFunction({
         freelancerId: session._id,
         clientId: data.clientId,
         contractTitle: data.contractTitle,

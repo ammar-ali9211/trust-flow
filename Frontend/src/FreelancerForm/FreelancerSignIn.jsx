@@ -4,7 +4,7 @@ import '../FreelancerForm/FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { freelancerLogin } from "../Services/FreelancerApi.js";
+import { freelancerLoginAxiosFunction } from "../Services/FreelancerApi.js";
 
 const freelancerSignInSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -30,7 +30,7 @@ const FreelancerSignIn = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await freelancerLogin({
+      const res = await freelancerLoginAxiosFunction({
         email: data.email,
         password: data.password,
       });
@@ -39,7 +39,7 @@ const FreelancerSignIn = () => {
         sessionStorage.setItem("trustflow_freelancer", JSON.stringify(res.data.freelancer));
       }
       if (res.data.token) {
-        sessionStorage.setItem("trustflow_freelancer_token", res.data.token);
+        sessionStorage.setItem("freelancerToken", res.data.token);
       }
       navigate("/freelancers/dashboard");
     } catch (err) {

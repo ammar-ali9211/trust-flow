@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getClientContracts, approveWork, submitClientFeedback } from "../Services/ClientApi.js";
+import { getClientContractsAxiosFunction, approveWorkAxiosFunction, submitClientFeedbackAxiosFunction } from "../Services/ClientApi.js";
 
 const workApprovalSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),
@@ -70,7 +70,7 @@ const WorkApprovalFeedback = () => {
     if (!client || !client._id) return;
     setLoadingContracts(true);
     try {
-      const res = await getClientContracts(client._id);
+      const res = await getClientContractsAxiosFunction(client._id);
       setContracts(res.data.contracts || []);
     } catch (err) {
       setApproveError(err.response?.data?.message || "Something went wrong");
@@ -101,7 +101,7 @@ const WorkApprovalFeedback = () => {
     setApproveError("");
     try {
       setIsApproving(true);
-      const res = await approveWork({
+      const res = await approveWorkAxiosFunction({
         contractId: data.contractId,
       });
       setApproveMessage(res.data.message || "Work approved successfully!");
@@ -121,7 +121,7 @@ const WorkApprovalFeedback = () => {
     setFeedbackError("");
     try {
       setIsFeedbackSubmitting(true);
-      const res = await submitClientFeedback({
+      const res = await submitClientFeedbackAxiosFunction({
         userRole: "Client",
         issueCategory: "Feedback",
         subject: data.subject,
