@@ -1,5 +1,5 @@
 import Freelancer from "../../models/freelancer.js";
-import { signToken, hashPassword, checkPassword } from "../../utils/tokens.js";
+import { signToken, hashPassword, checkPassword, isHashed } from "../../utils/tokens.js";
 
 export async function getFreelancerLogin(req, res) {
     try {
@@ -18,7 +18,7 @@ export async function getFreelancerLogin(req, res) {
         }
 
         // Purana plain-text password tha to usi waqt hash karke save kar do.
-        if (!freelancer.password.startsWith("$2b$")) {
+        if (!isHashed(freelancer.password)) {
             freelancer.password = await hashPassword(password);
             await freelancer.save();
         }

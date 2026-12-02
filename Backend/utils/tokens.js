@@ -26,12 +26,16 @@ export function hashPassword(password) {
     return bcrypt.hash(password, 10);
 }
 
+// Check karta hai ke password pehle se bcrypt hash hai ya plain-text.
+export function isHashed(password) {
+    return password.startsWith("$2a$") || password.startsWith("$2b$") || password.startsWith("$2y$");
+}
+
 // Password check karta hai.
 // Purane users ke password plain-text mein save hain — un ke liye
 // pehle plain match check karta hai, naye users ke liye bcrypt.
 export async function checkPassword(password, storedPassword) {
-    const hashed = storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$");
-    if (hashed) {
+    if (isHashed(storedPassword)) {
         return bcrypt.compare(password, storedPassword);
     }
     return password === storedPassword;

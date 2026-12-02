@@ -3,8 +3,6 @@ import { signToken, hashPassword } from "../../utils/tokens.js";
 
 export async function addClient(req, res) {
     try {
-        console.log("Request Body:", req.body); // Terminal mein check karne ke liye ke kya data aa raha hai
-
         // Support both 'name' and 'companyName' or any variation
         const clientName = req.body.name || req.body.companyName || req.body.clientName;
         const { industry, email, password } = req.body;

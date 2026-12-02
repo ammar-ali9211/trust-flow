@@ -6,6 +6,12 @@ export async function updateFreelancerProfile(req, res) {
         const { freelancerId } = req.params;
         const { name, password, skills } = req.body;
 
+        // Sirf apni profile update kar sakte ho (Bistro jaisa) —
+        // kisi aur Freelancer ki profile ya password nahi badal sakte.
+        if (!req.user || req.user.id !== freelancerId) {
+            return res.status(403).json({ message: "Access forbidden. You can only update your own profile." });
+        }
+
         // Update object banayein taake sirf wahi fields update hon jo request mein aayi hain
         const updateData = {};
         if (name) updateData.name = name;
