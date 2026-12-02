@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
-import api from "../../api.js";
+import { getClientProfile, getClientContracts, decideContract } from "../Services/ClientService.js";
 import { shortId } from "../utils/shortId.js";
 
 const ClientDashboard = () => {
@@ -36,8 +36,8 @@ const ClientDashboard = () => {
       setServerError("");
       try {
         const [profileRes, contractsRes] = await Promise.all([
-          api.get(`/client/${client._id}`),
-          api.get(`/client/contracts/${client._id}`),
+          getClientProfile(client._id),
+          getClientContracts(client._id),
         ]);
         setEscrowDeposits(profileRes.data.client?.escrowDeposits || []);
         setContracts(contractsRes.data.contracts || []);
@@ -61,9 +61,9 @@ const ClientDashboard = () => {
     setServerError("");
     setServerMessage("");
     try {
-      const res = await api.post(`/client/${decision}-contract`, { contractId });
+      const res = await decideContract(decision, contractId);
       setServerMessage(res.data.message || "Done!");
-      const contractsRes = await api.get(`/client/contracts/${client._id}`);
+      const contractsRes = await getClientContracts(client._id);
       setContracts(contractsRes.data.contracts || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");

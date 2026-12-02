@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getClientContracts, requestRevision } from "../Services/ClientService.js";
 
 const revisionRequestSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),
@@ -50,7 +50,7 @@ const RevisionRequest = () => {
     if (!client || !client._id) return;
     setLoadingContracts(true);
     try {
-      const res = await api.get(`/client/contracts/${client._id}`);
+      const res = await getClientContracts(client._id);
       setContracts((res.data.contracts || []).filter((c) => c.status === "Under Review"));
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");
@@ -68,7 +68,7 @@ const RevisionRequest = () => {
     setServerError("");
     try {
       setIsSubmitting(true);
-      const res = await api.post("/client/request-revision", {
+      const res = await requestRevision({
         contractId: data.contractId,
         revisionNotes: data.revisionNotes,
       });

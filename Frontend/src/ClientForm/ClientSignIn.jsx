@@ -4,7 +4,7 @@ import '../ClientForm/ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { clientLogin } from "../Services/ClientService.js";
 
 const clientSignInSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -30,7 +30,7 @@ const ClientSignIn = () => {
     setServerError("");
     try {
       setIsSubmitting(true);
-      const res = await api.post("/client/login", {
+      const res = await clientLogin({
         email: data.email,
         password: data.password,
       });

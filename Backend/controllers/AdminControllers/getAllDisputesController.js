@@ -11,6 +11,6 @@ export async function getAllDisputes(req, res) {
         });
     } catch (error) {
         console.error("Get all disputes error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

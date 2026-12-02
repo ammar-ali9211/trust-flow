@@ -4,7 +4,7 @@ import "./FreelancerStyle.css";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { freelancerRegister } from "../Services/FreelancerService.js";
 
 const freelancerSchema = z.object({
   name: z.string().min(1, "Name is Required"),
@@ -31,7 +31,7 @@ function FreelancerLoginRegister() {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.post("/freelancer/register", {
+      const res = await freelancerRegister({
         name: data.name,
         email: data.email,
         password: data.password,

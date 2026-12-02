@@ -41,6 +41,6 @@ export async function getDashboardStats(req, res) {
         });
     } catch (error) {
         console.error("Get dashboard stats error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

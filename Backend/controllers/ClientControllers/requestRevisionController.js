@@ -35,6 +35,6 @@ export async function requestRevision(req, res) {
         });
     } catch (error) {
         console.error("Request revision error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

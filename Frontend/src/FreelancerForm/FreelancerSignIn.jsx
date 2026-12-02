@@ -4,7 +4,7 @@ import '../FreelancerForm/FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { freelancerLogin } from "../Services/FreelancerService.js";
 
 const freelancerSignInSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -30,7 +30,7 @@ const FreelancerSignIn = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.post("/freelancer/login", {
+      const res = await freelancerLogin({
         email: data.email,
         password: data.password,
       });

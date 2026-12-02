@@ -31,6 +31,6 @@ export async function acceptContract(req, res) {
         });
     } catch (error) {
         console.error("Accept contract error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

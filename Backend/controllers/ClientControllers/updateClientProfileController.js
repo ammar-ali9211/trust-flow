@@ -36,6 +36,6 @@ export async function updateClientProfile(req, res) {
 
     } catch (error) {
         console.error("Update error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

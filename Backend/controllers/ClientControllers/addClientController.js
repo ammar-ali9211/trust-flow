@@ -40,6 +40,6 @@ export async function addClient(req, res) {
         });
     } catch (error) {
         console.error("Add client error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

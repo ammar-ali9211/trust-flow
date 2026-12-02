@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { updateClientProfile } from "../Services/ClientService.js";
 
 // Zod Validation Schema for Profile Update (password optional)
 const updateClientSchema = z.object({
@@ -55,7 +55,7 @@ const UpdateClientProfile = () => {
       setIsSubmitting(true);
       const payload = { name: data.name, industry: data.industry };
       if (data.password) payload.password = data.password;
-      const response = await api.put(`/client/update/${client._id}`, payload);
+      const response = await updateClientProfile(client._id, payload);
       setServerMessage(response.data.message || "Client profile updated successfully");
       // Keep the stored session in sync with the updated profile
       const updatedClient = response.data.client || { ...client, name: data.name, industry: data.industry };

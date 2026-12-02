@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getAllUsers, deleteUser } from "../Services/AdminService.js";
 
 // Zod Validation Schema
 const deleteUserSchema = z.object({
@@ -53,7 +53,7 @@ const AdminDeleteUser = () => {
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
-      const res = await api.get("/admin/users");
+      const res = await getAllUsers();
       const allUsers = [
         ...(res.data.clients || []).map((u) => ({ ...u, role: "client" })),
         ...(res.data.freelancers || []).map((u) => ({ ...u, role: "freelancer" })),
@@ -87,7 +87,7 @@ const AdminDeleteUser = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const response = await api.delete(`/admin/delete-user/${data.role}/${data.userId}`);
+      const response = await deleteUser(data.role, data.userId);
       setServerMessage(response.data.message || "User deleted successfully");
       reset(); // Form fields clear karne ke liye
       fetchUsers(); // List refresh karo

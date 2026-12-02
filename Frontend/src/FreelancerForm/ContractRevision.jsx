@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getFreelancerContracts, updateContract } from "../Services/FreelancerService.js";
 
 const contractRevisionSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),
@@ -46,7 +46,7 @@ const ContractRevision = () => {
 
     const loadContracts = async () => {
       try {
-        const res = await api.get(`/freelancer/contracts/${session._id}`);
+        const res = await getFreelancerContracts(session._id);
         // Sirf Pending contracts edit ho sakte hain — Accept ke baad
         // contract lock ho jata hai.
         setContracts((res.data.contracts || []).filter((c) => c.status === "Pending"));
@@ -73,7 +73,7 @@ const ContractRevision = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.put(`/freelancer/contract/${data.contractId}`, {
+      const res = await updateContract(data.contractId, {
         contractTitle: data.contractTitle,
         terms: data.terms,
       });

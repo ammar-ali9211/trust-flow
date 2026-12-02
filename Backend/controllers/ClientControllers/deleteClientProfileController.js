@@ -4,6 +4,12 @@ export async function deleteClientProfile(req, res) {
     try {
         const { clientId } = req.params;
 
+        // Sirf apna account delete kar sakte ho (Bistro jaisa) —
+        // kisi aur Client ka account nahi delete kar sakte.
+        if (!req.user || req.user.id !== clientId) {
+            return res.status(403).json({ message: "Access forbidden. You can only delete your own account." });
+        }
+
         const deletedClient = await Client.findByIdAndDelete(clientId);
 
         if (!deletedClient) {

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
-import api from "../../api.js";
+import { getFreelancerProfile, getFreelancerContracts } from "../Services/FreelancerService.js";
 import { shortId } from "../utils/shortId.js";
 
 const getSession = () => {
@@ -28,10 +28,10 @@ const FreelancerDashboard = () => {
 
     const loadDashboard = async () => {
       try {
-        const profileRes = await api.get(`/freelancer/${session._id}`);
+        const profileRes = await getFreelancerProfile(session._id);
         setFreelancer(profileRes.data.freelancer || session);
 
-        const contractsRes = await api.get(`/freelancer/contracts/${session._id}`);
+        const contractsRes = await getFreelancerContracts(session._id);
         setContracts(contractsRes.data.contracts || []);
       } catch (err) {
         setServerError(err.response?.data?.message || "Server error while loading dashboard");

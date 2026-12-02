@@ -3,7 +3,7 @@ import './SupportStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { submitClientFeedback } from "../Services/ClientService.js";
 
 const supportTicketSchema = z.object({
   userRole: z.string().min(1, "Please select a user role"),
@@ -31,7 +31,7 @@ const SupportTicket = () => {
 
     try {
       // Backend route: POST /api/client/feedback
-      const response = await api.post("/client/feedback", data);
+      const response = await submitClientFeedback(data);
 
       setServerMessage(response.data.message || "Support ticket submitted successfully!");
       reset();
