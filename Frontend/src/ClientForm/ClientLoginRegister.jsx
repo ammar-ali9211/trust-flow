@@ -4,7 +4,7 @@ import "./ClientStyle.css";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { clientRegister } from "../Services/ClientService.js";
 
 const clientRegisterSchema = z.object({
   name: z.string().min(1, "Company / Client Name is required"),
@@ -32,7 +32,7 @@ const ClientLoginRegister = () => {
     setServerError("");
     try {
       setIsSubmitting(true);
-      const res = await api.post("/client/register", {
+      const res = await clientRegister({
         name: data.name,
         industry: data.industry,
         email: data.email,

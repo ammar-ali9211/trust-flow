@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getAllDisputes, updateDispute } from "../Services/AdminService.js";
 import { shortId } from "../utils/shortId.js";
 
 // Zod Validation Schema
@@ -61,7 +61,7 @@ const DisputeEvidenceUpdate = () => {
     setDisputesLoading(true);
     setServerError("");
     try {
-      const res = await api.get("/admin/disputes");
+      const res = await getAllDisputes();
       setDisputes(res.data.disputes || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Error fetching disputes");
@@ -92,7 +92,7 @@ const DisputeEvidenceUpdate = () => {
       // Evidence notes ko resolutionNotes mein save karo; status maujooda
       // status hi rehta hai (evidence update status change nahi karta).
       // Kaun evidence submit kar raha hai, ye notes ke saath record ho jata hai.
-      const res = await api.put(`/admin/dispute/update/${selectedDisputeId}`, {
+      const res = await updateDispute(selectedDisputeId, {
         status: selectedDispute?.status || "Pending",
         resolutionNotes: `Evidence submitted by ${data.submittedBy}: ${data.auditNotes}`,
       });

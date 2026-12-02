@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getFreelancerProfile, requestWithdrawal } from "../Services/FreelancerService.js";
 
 const withdrawalSchema = z.object({
   amount: z.coerce.number().min(1, "Withdrawal amount must be greater than 0"),
@@ -49,7 +49,7 @@ const PayoutWithdrawalRequest = () => {
         // Real available balance: sirf Approved contracts ki raqam
         // minus total withdrawals. Pending / Rejected contracts ki
         // raqam withdraw nahi ho sakti.
-        const profileRes = await api.get(`/freelancer/${session._id}`);
+        const profileRes = await getFreelancerProfile(session._id);
         const freelancer = profileRes.data.freelancer || {};
         const contracts = (freelancer.contracts || []).filter((c) => c.status === "Approved");
         const withdrawals = freelancer.withdrawals || [];
@@ -83,7 +83,7 @@ const PayoutWithdrawalRequest = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.post("/freelancer/withdrawal", {
+      const res = await requestWithdrawal({
         freelancerId: session._id,
         amount: Number(data.amount),
         payoutMethod: data.payoutMethod,

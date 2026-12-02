@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { adminLogin } from "../Services/AdminService.js";
 
 // Zod Validation Schema
 const adminLoginSchema = z.object({
@@ -35,7 +35,7 @@ const AdminLogin = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.post("/admin/login", {
+      const res = await adminLogin({
         email: data.email,
         password: data.password,
       });

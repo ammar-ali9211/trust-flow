@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getFreelancerContracts, submitWork } from "../Services/FreelancerService.js";
 
 const workSubmissionSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),
@@ -43,7 +43,7 @@ const WorkSubmission = () => {
     // Sirf wohi contracts jin par kaam chal raha hai — Accepted, Funded
     // ya Revision Requested. Submit karne par contract "Under Review"
     // ho jayega aur Client ko review ka option milega.
-    api.get(`/freelancer/contracts/${session._id}`)
+    getFreelancerContracts(session._id)
       .then((res) => setContracts((res.data.contracts || []).filter((c) => ["Accepted", "Funded", "Active", "Revision Requested"].includes(c.status))))
       .catch((err) => setServerError(err.response?.data?.message || "Something went wrong"));
   };
@@ -68,7 +68,7 @@ const WorkSubmission = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.post("/freelancer/submit-work", {
+      const res = await submitWork({
         freelancerId: session._id,
         contractId: data.contractId,
         projectTitle: data.projectTitle,

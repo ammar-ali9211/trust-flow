@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getFreelancerProfile, updateFreelancerProfile } from "../Services/FreelancerService.js";
 
 // Zod Validation Schema for Freelancer Name, Password & Skills Update
 // Password optional hai: khaali chhoro to password change nahi hoga.
@@ -50,7 +50,7 @@ const UpdateFreelancerProfile = () => {
 
     const loadProfile = async () => {
       try {
-        const res = await api.get(`/freelancer/${session._id}`);
+        const res = await getFreelancerProfile(session._id);
         const freelancer = res.data.freelancer || session;
         setValue("name", freelancer.name || "");
         setValue("skills", Array.isArray(freelancer.skills) ? freelancer.skills.join(", ") : "");
@@ -86,7 +86,7 @@ const UpdateFreelancerProfile = () => {
       }
 
       // Backend route: PUT /api/freelancer/update/:freelancerId
-      const response = await api.put(`/freelancer/update/${session._id}`, payload);
+      const response = await updateFreelancerProfile(session._id, payload);
 
       setServerMessage(response.data.message || "Freelancer profile updated successfully");
 

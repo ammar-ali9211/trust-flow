@@ -37,7 +37,7 @@ export async function addEscrowDeposit(req, res) {
             await freelancer.save();
         }
 
-        res.status(200).json({
+        res.status(201).json({
             message: "Escrow deposit added successfully",
             escrowDeposits: client.escrowDeposits
         });

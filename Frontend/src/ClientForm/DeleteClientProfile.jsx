@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
-import api from "../../api.js";
+import { deleteClientProfile } from "../Services/ClientService.js";
 
 const DeleteClientProfile = () => {
   const navigate = useNavigate();
@@ -36,7 +36,7 @@ const DeleteClientProfile = () => {
     }
     try {
       setIsSubmitting(true);
-      const response = await api.delete(`/client/delete/${client._id}`);
+      const response = await deleteClientProfile(client._id);
       setServerMessage(response.data.message || "Client profile deleted successfully");
       sessionStorage.removeItem("trustflow_client");
       navigate("/client");

@@ -6,6 +6,12 @@ export async function getFreelancerContracts(req, res) {
     try {
         const { freelancerId } = req.params;
 
+        // Sirf apne contracts dekh sakte ho (Bistro jaisa) —
+        // kisi aur Freelancer ke contracts nahi dekh sakte.
+        if (!req.user || req.user.id !== freelancerId) {
+            return res.status(403).json({ message: "Access forbidden. You can only access your own contracts." });
+        }
+
         const freelancer = await Freelancer.findById(freelancerId);
         if (!freelancer) {
             return res.status(404).json({ message: "Freelancer not found" });
@@ -50,6 +56,6 @@ export async function getFreelancerContracts(req, res) {
         });
     } catch (error) {
         console.error("Get freelancer contracts error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

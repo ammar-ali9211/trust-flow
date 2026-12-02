@@ -38,6 +38,6 @@ export async function updateFreelancerProfile(req, res) {
 
     } catch (error) {
         console.error("Update freelancer error:", error);
-        res.status(500).json({ message: "Server error while updating profile", error: error.message });
+        res.status(500).json({ message: "Server error while updating profile" });
     }
 }

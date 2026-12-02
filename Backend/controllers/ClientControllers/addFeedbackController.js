@@ -2,8 +2,6 @@ import Admin from "../../models/admin.js";
 
 export async function addFeedback(req, res) {
     try {
-        console.log("Ticket Request Body:", req.body); // Terminal mein check karein ke kya data aa raha hai
-
         const { userRole, issueCategory } = req.body;
         // Dono possibilities handle kar rahe hain (subject/title aur description/details)
         const subject = req.body.subject || req.body.title;
@@ -28,15 +26,14 @@ export async function addFeedback(req, res) {
         await admin.save();
 
         res.status(201).json({
-            message: "Support ticket submitted successfully!",
+            message: "Support ticket submitted successfully",
             feedback: { userRole, issueCategory, subject, description }
         });
 
     } catch (error) {
         console.error("Support ticket submission error:", error);
         res.status(500).json({
-            message: "Server error while submitting support ticket",
-            error: error.message
+            message: "Server error while submitting support ticket"
         });
     }
 }

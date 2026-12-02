@@ -59,12 +59,12 @@ export async function addContract(req, res) {
         const { password, ...safeFreelancer } = freelancer.toObject();
 
         res.status(201).json({
-            message: "Contract added successfully!",
+            message: "Contract added successfully",
             freelancer: safeFreelancer
         });
 
     } catch (error) {
         console.error("Add contract error:", error);
-        res.status(500).json({ message: "Server error while adding contract", error: error.message });
+        res.status(500).json({ message: "Server error while adding contract" });
     }
 }

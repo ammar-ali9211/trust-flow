@@ -52,6 +52,6 @@ export async function submitWork(req, res) {
         });
     } catch (error) {
         console.error("Submit work error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

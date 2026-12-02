@@ -26,6 +26,6 @@ export async function createDispute(req, res) {
         });
     } catch (error) {
         console.error("Create dispute error:", error);
-        res.status(500).json({ message: "Server error", error: error.message });
+        res.status(500).json({ message: "Server error" });
     }
 }

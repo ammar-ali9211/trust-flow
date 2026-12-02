@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './AdminStyle.css';
 import { useNavigate, Link } from "react-router-dom";
-import api from "../../api.js";
+import { getAdminStats, getAllFeedbacks, getAllDisputes, getAllUsers, deleteUser } from "../Services/AdminService.js";
 import { shortId } from "../utils/shortId.js";
 
 const AdminDashboard = () => {
@@ -50,7 +50,7 @@ const AdminDashboard = () => {
       setStatsLoading(true);
       setServerError("");
       try {
-        const res = await api.get("/admin/stats");
+        const res = await getAdminStats();
         setStats(res.data);
       } catch (err) {
         setServerError(err.response?.data?.message || "Error loading stats");
@@ -71,7 +71,7 @@ const AdminDashboard = () => {
   const fetchFeedbacks = async () => {
     setFeedbackLoading(true);
     try {
-      const res = await api.get("/admin/feedbacks");
+      const res = await getAllFeedbacks();
       setFeedbacks(res.data.feedbacks || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Error fetching feedbacks");
@@ -83,7 +83,7 @@ const AdminDashboard = () => {
   const fetchDisputes = async () => {
     setDisputeLoading(true);
     try {
-      const res = await api.get("/admin/disputes");
+      const res = await getAllDisputes();
       setDisputes(res.data.disputes || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Error fetching disputes");
@@ -95,7 +95,7 @@ const AdminDashboard = () => {
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
-      const res = await api.get("/admin/users");
+      const res = await getAllUsers();
       setClients(res.data.clients || []);
       setFreelancers(res.data.freelancers || []);
     } catch (err) {
@@ -114,7 +114,7 @@ const AdminDashboard = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.delete(`/admin/delete-user/${role}/${id}`);
+      const res = await deleteUser(role, id);
       setServerMessage(res.data.message || "User deleted successfully");
       fetchUsers();
     } catch (err) {

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import api from "../../api.js";
+import { getAllDisputes, updateDispute } from "../Services/AdminService.js";
 import { shortId } from "../utils/shortId.js";
 
 // Zod Validation Schema
@@ -57,7 +57,7 @@ const AdminDisputeResolution = () => {
     setDisputesLoading(true);
     setServerError("");
     try {
-      const res = await api.get("/admin/disputes");
+      const res = await getAllDisputes();
       setDisputes(res.data.disputes || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Error fetching disputes");
@@ -91,7 +91,7 @@ const AdminDisputeResolution = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await api.put(`/admin/dispute/update/${selectedDisputeId}`, {
+      const res = await updateDispute(selectedDisputeId, {
         status: data.status,
         resolutionNotes: data.resolutionNotes,
       });
