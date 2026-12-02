@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
-import { deleteFreelancerProfile } from "../Services/FreelancerService.js";
+import { deleteFreelancerProfile } from "../Services/FreelancerApi.js";
 
 const getSession = () => {
   try {

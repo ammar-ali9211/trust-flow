@@ -3,7 +3,7 @@ import './SupportStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { submitClientFeedback } from "../Services/ClientService.js";
+import { submitClientFeedback } from "../Services/ClientApi.js";
 
 const supportTicketSchema = z.object({
   userRole: z.string().min(1, "Please select a user role"),

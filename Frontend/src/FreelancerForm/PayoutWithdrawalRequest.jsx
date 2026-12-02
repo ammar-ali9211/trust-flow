@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getFreelancerProfile, requestWithdrawal } from "../Services/FreelancerService.js";
+import { getFreelancerProfile, requestWithdrawal } from "../Services/FreelancerApi.js";
 
 const withdrawalSchema = z.object({
   amount: z.coerce.number().min(1, "Withdrawal amount must be greater than 0"),

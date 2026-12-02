@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
-import { getFreelancerProfile, getFreelancerContracts } from "../Services/FreelancerService.js";
+import { getFreelancerProfile, getFreelancerContracts } from "../Services/FreelancerApi.js";
 import { shortId } from "../utils/shortId.js";
 
 const getSession = () => {

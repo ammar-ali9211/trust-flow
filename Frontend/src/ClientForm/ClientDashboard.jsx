@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
-import { getClientProfile, getClientContracts, decideContract } from "../Services/ClientService.js";
+import { getClientProfile, getClientContracts, decideContract } from "../Services/ClientApi.js";
 import { shortId } from "../utils/shortId.js";
 
 const ClientDashboard = () => {

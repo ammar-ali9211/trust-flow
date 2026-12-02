@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getFreelancerProfile, updateFreelancerProfile } from "../Services/FreelancerService.js";
+import { getFreelancerProfile, updateFreelancerProfile } from "../Services/FreelancerApi.js";
 
 // Zod Validation Schema for Freelancer Name, Password & Skills Update
 // Password optional hai: khaali chhoro to password change nahi hoga.

@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { updateClientProfile } from "../Services/ClientService.js";
+import { updateClientProfile } from "../Services/ClientApi.js";
 
 // Zod Validation Schema for Profile Update (password optional)
 // Naya password tabhi badle jab current password bhi diya ho (Bistro jaisa)

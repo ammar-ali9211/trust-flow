@@ -4,7 +4,7 @@ import "./FreelancerStyle.css";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { freelancerRegister } from "../Services/FreelancerService.js";
+import { freelancerRegister } from "../Services/FreelancerApi.js";
 
 const freelancerSchema = z.object({
   name: z.string().trim().min(1, "Name is Required"),

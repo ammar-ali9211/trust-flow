@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getClientContracts, approveWork, submitClientFeedback } from "../Services/ClientService.js";
+import { getClientContracts, approveWork, submitClientFeedback } from "../Services/ClientApi.js";
 
 const workApprovalSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),

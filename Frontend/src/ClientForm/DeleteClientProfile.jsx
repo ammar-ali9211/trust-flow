@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
-import { deleteClientProfile } from "../Services/ClientService.js";
+import { deleteClientProfile } from "../Services/ClientApi.js";
 
 const DeleteClientProfile = () => {
   const navigate = useNavigate();

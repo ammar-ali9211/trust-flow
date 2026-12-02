@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './AdminStyle.css';
 import { useNavigate, Link } from "react-router-dom";
-import { getAdminStats, getAllFeedbacks, getAllDisputes, getAllUsers, deleteUser } from "../Services/AdminService.js";
+import { getAdminStats, getAllFeedbacks, getAllDisputes, getAllUsers, deleteUser } from "../Services/AdminApi.js";
 import { shortId } from "../utils/shortId.js";
 
 const AdminDashboard = () => {
