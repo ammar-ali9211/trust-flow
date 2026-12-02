@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
 import { getClientProfile, getClientContracts, decideContract } from "../Services/ClientApi.js";
-import { shortId } from "../utils/shortId.js";
 
 const ClientDashboard = () => {
   const navigate = useNavigate();
@@ -96,7 +95,7 @@ const ClientDashboard = () => {
               <div className="mt-2 small">
                 <span className="text-muted">Your account: </span>
                 <span className="fw-semibold">{client.email}</span>
-                <span className="text-muted"> {shortId(client._id)}</span>
+                <span className="text-muted"> {(client._id ? "#" + String(client._id).slice(-6).toUpperCase() : "—")}</span>
               </div>
             )}
           </div>
@@ -187,7 +186,7 @@ const ClientDashboard = () => {
                             <tr key={contract._id}>
                               <td>
                                 <div className="fw-bold text-dark">{contract.contractTitle}</div>
-                                <div className="text-muted small" title={contract._id}>{shortId(contract._id)}</div>
+                                <div className="text-muted small" title={contract._id}>{(contract._id ? "#" + String(contract._id).slice(-6).toUpperCase() : "—")}</div>
                                 {contract.latestSubmission?.deliverableLink && (
                                   <div className="mt-1">
                                     <a href={contract.latestSubmission.deliverableLink} target="_blank" rel="noreferrer" className="small fw-semibold">View Delivery</a>
@@ -251,7 +250,7 @@ const ClientDashboard = () => {
                         <tbody>
                           {escrowDeposits.map((deposit, index) => (
                             <tr key={deposit.contractId || index}>
-                              <td className="small fw-semibold" title={deposit.contractId}>{(contracts.find((c) => String(c._id) === String(deposit.contractId))?.contractTitle || "Contract") + " " + shortId(deposit.contractId)}</td>
+                              <td className="small fw-semibold" title={deposit.contractId}>{(contracts.find((c) => String(c._id) === String(deposit.contractId))?.contractTitle || "Contract") + " " + (deposit.contractId ? "#" + String(deposit.contractId).slice(-6).toUpperCase() : "—")}</td>
                               <td>${Number(deposit.amount || 0).toFixed(2)}</td>
                               <td><span className="badge bg-success">{deposit.status || "—"}</span></td>
                             </tr>

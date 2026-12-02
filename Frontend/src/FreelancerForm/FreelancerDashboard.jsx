@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
 import { getFreelancerProfile, getFreelancerContracts } from "../Services/FreelancerApi.js";
-import { shortId } from "../utils/shortId.js";
 
 const getSession = () => {
   try {
@@ -195,7 +194,7 @@ const FreelancerDashboard = () => {
                               <div className="text-muted small fw-normal mt-1">Client revision notes: {contract.revisionNotes}</div>
                             )}
                           </td>
-                          <td className="small fw-semibold" title={contract.clientId}>{contract.clientName || contract.clientEmail || shortId(contract.clientId)}</td>
+                          <td className="small fw-semibold" title={contract.clientId}>{contract.clientName || contract.clientEmail || (contract.clientId ? "#" + String(contract.clientId).slice(-6).toUpperCase() : "—")}</td>
                           <td>${Number(contract.amount || 0).toLocaleString()}</td>
                           <td>
                             <span className="badge bg-warning text-dark">{contract.status || "pending"}</span>

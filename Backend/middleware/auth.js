@@ -1,11 +1,12 @@
-import { verifyToken as verifyJwt } from "../utils/tokens.js";
+import jwt from "jsonwebtoken";
 
-// Authentication middleware (Bistro ke verifyToken jaisa).
-// Har request par JWT check karta hai.
-// Header: Authorization: Bearer <token>
-// Token na ho -> 401 "Access denied. No token provided."
-// Token galat ho ya expire ho gaya ho -> 401 "Invalid or expired token"
+// JWT secret .env se aata hai. utils/tokens.js mein bhi yahi
+// fallback hai — yahan bhi wahi likha hai, warna sign aur verify
+// ka secret alag ho jayega aur login toot jayega.
+const JWT_SECRET = process.env.JWT_SECRET || "trustflow-dev-secret";
+
 export function verifyToken(req, res, next) {
+
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -17,7 +18,7 @@ export function verifyToken(req, res, next) {
     const token = authHeader.split(" ")[1];
 
     try {
-        const decoded = verifyJwt(token);
+        const decoded = jwt.verify(token, JWT_SECRET);
 
         req.user = decoded;
 
@@ -30,13 +31,29 @@ export function verifyToken(req, res, next) {
     }
 }
 
-// Authorization middleware (Bistro ke authorizeRole jaisa).
-// Sirf bataye hue roles hi aage ja sakte hain, jaise
-// authorizeRole("admin") ya authorizeRole("client", "freelancer").
-// Role match na kare -> 403 "Access forbidden."
 export function authorizeRole(...allowedRoles) {
-    return function (req, res, next) {
-        if (!req.user || !allowedRoles.includes(req.user.role)) {
+
+    return (req, res, next) => {
+
+        if (!allowedRoles.includes(req.user.role)) {
+            return res.status(403).json({
+                message: "Access forbidden. You do not have permission."
+            });
+        }
+
+        next();
+    };
+}
+
+// Authorize staff according to their position
+export function authorizeStaffRole(...allowedRoles) {
+
+    return (req, res, next) => {
+
+        if (
+            req.user.role !== "staff" ||
+            !allowedRoles.includes(req.user.staffRole)
+        ) {
             return res.status(403).json({
                 message: "Access forbidden. You do not have permission."
             });
