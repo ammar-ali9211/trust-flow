@@ -17,11 +17,11 @@ const ClientDashboard = () => {
   useEffect(() => {
     let stored = null;
     try {
-      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+      stored = JSON.parse(sessionStorage.getItem("trustflow_client"));
     } catch {
       stored = null;
     }
-    if (!stored || !stored._id || !localStorage.getItem("trustflow_token")) {
+    if (!stored || !stored._id || !sessionStorage.getItem("trustflow_token")) {
       navigate("/client/sign-in");
       return;
     }
@@ -51,8 +51,8 @@ const ClientDashboard = () => {
   }, [client]);
 
   const handleLogout = () => {
-    localStorage.removeItem("trustflow_client");
-    localStorage.removeItem("trustflow_token");
+    sessionStorage.removeItem("trustflow_client");
+    sessionStorage.removeItem("trustflow_token");
     navigate("/client");
   };
 

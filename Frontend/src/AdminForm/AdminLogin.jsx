@@ -41,9 +41,9 @@ const AdminLogin = () => {
       });
       setServerMessage(res.data.message || "Login successful");
       // Admin session save karo (sirf admin object, password kabhi save mat karo)
-      localStorage.setItem("trustflow_admin", JSON.stringify(res.data.admin));
+      sessionStorage.setItem("trustflow_admin", JSON.stringify(res.data.admin));
       if (res.data.token) {
-        localStorage.setItem("trustflow_token", res.data.token);
+        sessionStorage.setItem("trustflow_token", res.data.token);
       }
       navigate("/admin/dashboard");
     } catch (err) {

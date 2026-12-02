@@ -9,7 +9,7 @@ import { getFreelancerProfile } from "../controllers/FreelancerControllers/getFr
 import { getFreelancerContracts } from "../controllers/FreelancerControllers/getFreelancerContractsController.js";
 import { submitWork } from "../controllers/FreelancerControllers/submitWorkController.js";
 import { requestWithdrawal } from "../controllers/FreelancerControllers/requestWithdrawalController.js";
-import { authenticate, authorizeRole } from "../middleware/auth.js";
+import { verifyToken, authorizeRole } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -18,7 +18,7 @@ router.post("/login", getFreelancerLogin);
 
 // Neeche wali saari routes sirf logged-in Freelancer ke liye hain
 // (Bistro jaisa — har role ki routes par usi ka role check)
-router.use(authenticate, authorizeRole("freelancer"));
+router.use(verifyToken, authorizeRole("freelancer"));
 router.post("/contract", addContract);
 router.post("/submit-work", submitWork);
 router.post("/withdrawal", requestWithdrawal);

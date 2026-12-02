@@ -7,7 +7,7 @@ const api = axios.create({
 // Har request par JWT header mein laga do.
 // Token login/register par "trustflow_token" key mein save hota hai.
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem("trustflow_token");
+  const token = sessionStorage.getItem("trustflow_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -22,7 +22,7 @@ api.interceptors.response.use(
   (response) => response,
   (error) => {
     if (error.response && error.response.status === 401) {
-      localStorage.removeItem("trustflow_token");
+      sessionStorage.removeItem("trustflow_token");
     }
     return Promise.reject(error);
   }

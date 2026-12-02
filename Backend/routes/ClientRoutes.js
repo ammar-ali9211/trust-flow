@@ -12,7 +12,7 @@ import { acceptContract } from "../controllers/ClientControllers/acceptContractC
 import { rejectContract } from "../controllers/ClientControllers/rejectContractController.js";
 import { requestRevision } from "../controllers/ClientControllers/requestRevisionController.js";
 import { requestRefund } from "../controllers/ClientControllers/requestRefundController.js";
-import { authenticate, authorizeRole } from "../middleware/auth.js";
+import { verifyToken, authorizeRole } from "../middleware/auth.js";
 
 const router = express.Router();
 
@@ -21,7 +21,7 @@ router.post("/login", getClientLogin);
 
 // Neeche wali saari routes sirf logged-in Client ke liye hain
 // (Bistro jaisa — har role ki routes par usi ka role check)
-router.use(authenticate, authorizeRole("client"));
+router.use(verifyToken, authorizeRole("client"));
 router.post("/feedback", addFeedback);
 router.post("/escrow-deposit", addEscrowDeposit);
 router.post("/approve-work", approveWork);

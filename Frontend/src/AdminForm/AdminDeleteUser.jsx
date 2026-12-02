@@ -38,13 +38,13 @@ const AdminDeleteUser = () => {
 
   // Admin session guard — login na ho to /admin (login) par bhej do
   useEffect(() => {
-    if (!localStorage.getItem("trustflow_admin")) {
+    if (!sessionStorage.getItem("trustflow_admin")) {
       navigate("/admin");
     }
   }, [navigate]);
 
   const handleLogout = () => {
-    localStorage.removeItem("trustflow_admin");
+    sessionStorage.removeItem("trustflow_admin");
     navigate("/admin");
   };
 

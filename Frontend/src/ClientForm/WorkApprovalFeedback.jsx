@@ -54,7 +54,7 @@ const WorkApprovalFeedback = () => {
   useEffect(() => {
     let stored = null;
     try {
-      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+      stored = JSON.parse(sessionStorage.getItem("trustflow_client"));
     } catch {
       stored = null;
     }

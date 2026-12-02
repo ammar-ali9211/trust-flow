@@ -3,7 +3,7 @@ import { Navigate } from "react-router-dom";
 // Route guard — Bistro ke RoutesProtection/ProtectedRoute jaisa.
 // Sirf login user hi protected page khol sakta hai. Bina login ke
 // user ko us role ke sign-in page par bhej deta hai.
-// Token localStorage key "trustflow_token" mein hota hai, session
+// Token sessionStorage key "trustflow_token" mein hota hai, session
 // har role ki alag key mein (trustflow_client / trustflow_freelancer
 // / trustflow_admin). Backend routes par asal check pehle se hai —
 // ye sirf frontend ka guard hai taake bina login ke form/dashboard
@@ -21,8 +21,8 @@ const LOGIN_PAGES = {
 };
 
 function ProtectedRoute({ children, role }) {
-  const token = localStorage.getItem("trustflow_token");
-  const session = role ? localStorage.getItem(SESSION_KEYS[role]) : null;
+  const token = sessionStorage.getItem("trustflow_token");
+  const session = role ? sessionStorage.getItem(SESSION_KEYS[role]) : null;
 
   if (!token || (role && !session)) {
     return <Navigate to={LOGIN_PAGES[role] || "/"} replace />;

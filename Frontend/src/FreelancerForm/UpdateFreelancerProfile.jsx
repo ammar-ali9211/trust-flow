@@ -19,7 +19,7 @@ const updateFreelancerSchema = z.object({
 
 const getSession = () => {
   try {
-    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+    return JSON.parse(sessionStorage.getItem("trustflow_freelancer"));
   } catch {
     return null;
   }
@@ -92,7 +92,7 @@ const UpdateFreelancerProfile = () => {
 
       // Session update karo taake dashboard par naya name/skills dikhein
       const updated = response.data.freelancer || { ...session, name: payload.name, skills: payload.skills };
-      localStorage.setItem("trustflow_freelancer", JSON.stringify(updated));
+      sessionStorage.setItem("trustflow_freelancer", JSON.stringify(updated));
     } catch (err) {
       setServerError(err.response?.data?.message || "Server error while updating profile");
     } finally {

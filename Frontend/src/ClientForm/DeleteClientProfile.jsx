@@ -15,7 +15,7 @@ const DeleteClientProfile = () => {
   useEffect(() => {
     let stored = null;
     try {
-      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+      stored = JSON.parse(sessionStorage.getItem("trustflow_client"));
     } catch {
       stored = null;
     }
@@ -38,7 +38,7 @@ const DeleteClientProfile = () => {
       setIsSubmitting(true);
       const response = await api.delete(`/client/delete/${client._id}`);
       setServerMessage(response.data.message || "Client profile deleted successfully");
-      localStorage.removeItem("trustflow_client");
+      sessionStorage.removeItem("trustflow_client");
       navigate("/client");
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");

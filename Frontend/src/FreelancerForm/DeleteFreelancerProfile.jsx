@@ -5,7 +5,7 @@ import api from "../../api.js";
 
 const getSession = () => {
   try {
-    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+    return JSON.parse(sessionStorage.getItem("trustflow_freelancer"));
   } catch {
     return null;
   }
@@ -51,7 +51,7 @@ const DeleteFreelancerProfile = () => {
       const response = await api.delete(`/freelancer/delete/${session._id}`);
 
       setServerMessage(response.data.message || "Freelancer profile deleted successfully");
-      localStorage.removeItem("trustflow_freelancer");
+      sessionStorage.removeItem("trustflow_freelancer");
       navigate("/freelancers");
     } catch (err) {
       setServerError(err.response?.data?.message || "Server error while deleting profile");
