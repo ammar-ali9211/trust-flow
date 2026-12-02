@@ -9,8 +9,7 @@ const JWT_SECRET = process.env.JWT_SECRET || "trustflow-dev-secret";
 // Login/register ke baad token banata hai (Ahmed ke generateToken
 // ka pattern: payload pehle banate hain, phir sign karte hain).
 // Token mein sirf id, role aur email hoti hai — password kabhi nahi.
-// Ahmed ke code mein expiry nahi hai, lekin Trust Flow mein token
-// 1 din mein expire hota hai, is liye expiresIn rakha hai.
+// Ahmed ke code jaisa token kabhi expire nahi hota (koi expiresIn nahi).
 export const generateToken = (userId, role, email) => {
 
     const payload = { id: userId, role: role };
@@ -21,8 +20,7 @@ export const generateToken = (userId, role, email) => {
 
     return jwt.sign(
         payload,
-        JWT_SECRET,
-        { expiresIn: "1d" }
+        JWT_SECRET
     );
 };
 
