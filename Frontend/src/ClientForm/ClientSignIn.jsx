@@ -4,7 +4,7 @@ import '../ClientForm/ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { clientLogin } from "../Services/ClientService.js";
+import { clientLogin } from "../Services/ClientApi.js";
 
 const clientSignInSchema = z.object({
   email: z.string().email("Invalid email address"),

@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getAllDisputes, updateDispute } from "../Services/AdminService.js";
+import { getAllDisputes, updateDispute } from "../Services/AdminApi.js";
 import { shortId } from "../utils/shortId.js";
 
 // Zod Validation Schema

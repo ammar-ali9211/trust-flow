@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getFreelancerContracts, submitWork } from "../Services/FreelancerService.js";
+import { getFreelancerContracts, submitWork } from "../Services/FreelancerApi.js";
 
 const workSubmissionSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),

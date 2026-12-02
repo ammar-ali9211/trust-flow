@@ -4,7 +4,7 @@ import '../FreelancerForm/FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { freelancerLogin } from "../Services/FreelancerService.js";
+import { freelancerLogin } from "../Services/FreelancerApi.js";
 
 const freelancerSignInSchema = z.object({
   email: z.string().email("Invalid email address"),

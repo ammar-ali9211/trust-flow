@@ -4,7 +4,7 @@ import './FreelancerStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { addContract } from "../Services/FreelancerService.js";
+import { addContract } from "../Services/FreelancerApi.js";
 
 const contractSchema = z.object({
   clientId: z.string().min(1, "Client email is required"),

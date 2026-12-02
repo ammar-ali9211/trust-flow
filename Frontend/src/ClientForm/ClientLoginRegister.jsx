@@ -4,7 +4,7 @@ import "./ClientStyle.css";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { clientRegister } from "../Services/ClientService.js";
+import { clientRegister } from "../Services/ClientApi.js";
 
 const clientRegisterSchema = z.object({
   name: z.string().trim().min(1, "Company / Client Name is required"),
