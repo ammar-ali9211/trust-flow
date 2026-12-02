@@ -20,7 +20,7 @@ const ClientDashboard = () => {
     } catch {
       stored = null;
     }
-    if (!stored || !stored._id || !sessionStorage.getItem("trustflow_token")) {
+    if (!stored || !stored._id || !sessionStorage.getItem("trustflow_client_token")) {
       navigate("/client/sign-in");
       return;
     }
@@ -51,7 +51,7 @@ const ClientDashboard = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_client");
-    sessionStorage.removeItem("trustflow_token");
+    sessionStorage.removeItem("trustflow_client_token");
     navigate("/client");
   };
 

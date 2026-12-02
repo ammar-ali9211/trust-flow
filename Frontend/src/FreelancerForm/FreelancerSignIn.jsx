@@ -39,7 +39,7 @@ const FreelancerSignIn = () => {
         sessionStorage.setItem("trustflow_freelancer", JSON.stringify(res.data.freelancer));
       }
       if (res.data.token) {
-        sessionStorage.setItem("trustflow_token", res.data.token);
+        sessionStorage.setItem("trustflow_freelancer_token", res.data.token);
       }
       navigate("/freelancers/dashboard");
     } catch (err) {

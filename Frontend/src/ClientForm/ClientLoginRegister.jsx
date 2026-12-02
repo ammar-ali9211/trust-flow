@@ -49,7 +49,7 @@ const ClientLoginRegister = () => {
         sessionStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
       }
       if (res.data.token) {
-        sessionStorage.setItem("trustflow_token", res.data.token);
+        sessionStorage.setItem("trustflow_client_token", res.data.token);
       }
       navigate("/client/dashboard");
     } catch (err) {
