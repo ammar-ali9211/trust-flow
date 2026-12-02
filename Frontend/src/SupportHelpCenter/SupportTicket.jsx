@@ -30,7 +30,7 @@ const SupportTicket = () => {
     setServerError("");
 
     try {
-      // Backend route: POST /api/client/feedback
+      // Backend route: POST /client/feedback
       const response = await submitClientFeedback(data);
 
       setServerMessage(response.data.message || "Support ticket submitted successfully!");

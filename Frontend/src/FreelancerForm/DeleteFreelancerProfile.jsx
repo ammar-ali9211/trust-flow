@@ -47,7 +47,7 @@ const DeleteFreelancerProfile = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      // Backend route: DELETE /api/freelancer/delete/:freelancerId
+      // Backend route: DELETE /freelancer/delete/:freelancerId
       const response = await deleteFreelancerProfile(session._id);
 
       setServerMessage(response.data.message || "Freelancer profile deleted successfully");

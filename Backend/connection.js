@@ -24,9 +24,9 @@ app.get("/", (req, res) => {
 });
 
 // Mount Routes
-app.use("/api/admin", adminRoutes);
-app.use("/api/client", clientRoutes);
-app.use("/api/freelancer", freelancerRoutes);
+app.use("/admin", adminRoutes);
+app.use("/client", clientRoutes);
+app.use("/freelancer", freelancerRoutes);
 
 const PORT = process.env.PORT || 3000;
 
