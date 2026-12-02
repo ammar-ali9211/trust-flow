@@ -1,5 +1,5 @@
 import Client from "../../models/client.js";
-import { signToken, hashPassword } from "../../utils/tokens.js";
+import { generateToken, hashPassword } from "../../utils/tokens.js";
 
 export async function addClient(req, res) {
     try {
@@ -35,7 +35,7 @@ export async function addClient(req, res) {
 
         res.status(201).json({
             message: "Client registered successfully",
-            token: signToken({ ...safeClient, role: "client" }),
+            token: generateToken(client._id, "client", client.email),
             client: safeClient
         });
     } catch (error) {

@@ -1,5 +1,6 @@
 import Admin from "../../models/admin.js";
-import { signToken, hashPassword, checkPassword, isHashed } from "../../utils/tokens.js";
+import bcrypt from "bcrypt";
+import { generateToken, hashPassword, isHashed } from "../../utils/tokens.js";
 
 export async function adminLogin(req, res) {
     try {
@@ -11,23 +12,31 @@ export async function adminLogin(req, res) {
 
         const admin = await Admin.findOne({ email: email.trim().toLowerCase() });
 
-        if (!admin || !(await checkPassword(password, admin.password))) {
+        // bcrypt seedha controller mein (Bistro ke adminLogin jaisa).
+        // Purana plain-text password ho to plain match karke hash upgrade kar do.
+        let passwordOk = false;
+        if (admin) {
+            if (isHashed(admin.password)) {
+                passwordOk = await bcrypt.compare(password, admin.password);
+            } else if (password === admin.password) {
+                passwordOk = true;
+                admin.password = await hashPassword(password);
+                await admin.save();
+            }
+        }
+
+        if (!admin || !passwordOk) {
             return res.status(401).json({
                 message: "Invalid email or password"
             });
-        }
-
-        // Purana plain-text password tha to usi waqt hash karke save kar do.
-        if (!isHashed(admin.password)) {
-            admin.password = await hashPassword(password);
-            await admin.save();
         }
 
         const { password: _password, ...safeAdmin } = admin.toObject();
 
         res.status(200).json({
             message: "Admin login successful",
-            token: signToken({ ...safeAdmin, role: "admin" }),
+            token: generateToken(admin._id, "admin", admin.email),
+            user: { ...safeAdmin, role: "admin" },
             admin: safeAdmin
         });
 

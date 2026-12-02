@@ -1,5 +1,5 @@
 import Freelancer from "../../models/freelancer.js";
-import { signToken, hashPassword } from "../../utils/tokens.js";
+import { generateToken, hashPassword } from "../../utils/tokens.js";
 
 export async function addFreelancer(req, res) {
     try {
@@ -23,7 +23,7 @@ export async function addFreelancer(req, res) {
 
         res.status(201).json({
             message: "Freelancer registered successfully",
-            token: signToken({ ...safeFreelancer, role: "freelancer" }),
+            token: generateToken(freelancer._id, "freelancer", freelancer.email),
             freelancer: safeFreelancer
         });
     } catch (error) {
