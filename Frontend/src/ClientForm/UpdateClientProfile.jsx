@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { updateClientProfile } from "../Services/ClientApi.js";
+import { updateClientProfileAxiosFunction } from "../Services/ClientApi.js";
 
 // Zod Validation Schema for Profile Update (password optional)
 // Naya password tabhi badle jab current password bhi diya ho (Bistro jaisa)
@@ -63,7 +63,7 @@ const UpdateClientProfile = () => {
         payload.password = data.password;
         payload.currentPassword = data.currentPassword;
       }
-      const response = await updateClientProfile(client._id, payload);
+      const response = await updateClientProfileAxiosFunction(client._id, payload);
       setServerMessage(response.data.message || "Client profile updated successfully");
       // Keep the stored session in sync with the updated profile
       const updatedClient = response.data.client || { ...client, name: data.name, industry: data.industry };

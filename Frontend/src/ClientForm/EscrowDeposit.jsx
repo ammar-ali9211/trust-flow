@@ -4,7 +4,7 @@ import './ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getClientContracts, addEscrowDeposit } from "../Services/ClientApi.js";
+import { getClientContractsAxiosFunction, addEscrowDepositAxiosFunction } from "../Services/ClientApi.js";
 
 const escrowDepositSchema = z.object({
   contractId: z.string().min(1, "Please select a contract"),
@@ -49,7 +49,7 @@ const EscrowDeposit = () => {
     if (!client || !client._id) return;
     setLoadingContracts(true);
     try {
-      const res = await getClientContracts(client._id);
+      const res = await getClientContractsAxiosFunction(client._id);
       // Escrow sirf Accepted / Funded contract par — Pending contract
       // pehle Client ko Accept karna hota hai.
       setContracts((res.data.contracts || []).filter((c) => c.status === "Accepted" || c.status === "Funded" || c.status === "Active"));
@@ -69,7 +69,7 @@ const EscrowDeposit = () => {
     setServerError("");
     try {
       setIsSubmitting(true);
-      const res = await addEscrowDeposit({
+      const res = await addEscrowDepositAxiosFunction({
         clientEmail: client.email,
         contractId: data.contractId,
         amount: Number(data.amount),

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import './ClientStyle.css';
-import { getClientProfile, getClientContracts, decideContract } from "../Services/ClientApi.js";
+import { getClientProfileAxiosFunction, getClientContractsAxiosFunction, decideContractAxiosFunction } from "../Services/ClientApi.js";
 
 const ClientDashboard = () => {
   const navigate = useNavigate();
@@ -20,7 +20,7 @@ const ClientDashboard = () => {
     } catch {
       stored = null;
     }
-    if (!stored || !stored._id || !sessionStorage.getItem("trustflow_client_token")) {
+    if (!stored || !stored._id || !sessionStorage.getItem("clientToken")) {
       navigate("/client/sign-in");
       return;
     }
@@ -35,8 +35,8 @@ const ClientDashboard = () => {
       setServerError("");
       try {
         const [profileRes, contractsRes] = await Promise.all([
-          getClientProfile(client._id),
-          getClientContracts(client._id),
+          getClientProfileAxiosFunction(client._id),
+          getClientContractsAxiosFunction(client._id),
         ]);
         setEscrowDeposits(profileRes.data.client?.escrowDeposits || []);
         setContracts(contractsRes.data.contracts || []);
@@ -51,7 +51,7 @@ const ClientDashboard = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_client");
-    sessionStorage.removeItem("trustflow_client_token");
+    sessionStorage.removeItem("clientToken");
     navigate("/client");
   };
 
@@ -60,9 +60,9 @@ const ClientDashboard = () => {
     setServerError("");
     setServerMessage("");
     try {
-      const res = await decideContract(decision, contractId);
+      const res = await decideContractAxiosFunction(decision, contractId);
       setServerMessage(res.data.message || "Done!");
-      const contractsRes = await getClientContracts(client._id);
+      const contractsRes = await getClientContractsAxiosFunction(client._id);
       setContracts(contractsRes.data.contracts || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Something went wrong");

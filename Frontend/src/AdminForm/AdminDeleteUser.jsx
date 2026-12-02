@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getAllUsers, deleteUser } from "../Services/AdminApi.js";
+import { getAllUsersAxiosFunction, deleteUserAxiosFunction } from "../Services/AdminApi.js";
 
 // Zod Validation Schema
 const deleteUserSchema = z.object({
@@ -39,21 +39,21 @@ const AdminDeleteUser = () => {
   // Admin session guard — login na ho (session ya token na ho)
   // to /admin (login) par bhej do. AdminDashboard jaisa hi check.
   useEffect(() => {
-    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("trustflow_admin_token")) {
+    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("adminToken")) {
       navigate("/admin");
     }
   }, [navigate]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_admin");
-    sessionStorage.removeItem("trustflow_admin_token");
+    sessionStorage.removeItem("adminToken");
     navigate("/admin");
   };
 
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
-      const res = await getAllUsers();
+      const res = await getAllUsersAxiosFunction();
       const allUsers = [
         ...(res.data.clients || []).map((u) => ({ ...u, role: "client" })),
         ...(res.data.freelancers || []).map((u) => ({ ...u, role: "freelancer" })),
@@ -87,7 +87,7 @@ const AdminDeleteUser = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const response = await deleteUser(data.role, data.userId);
+      const response = await deleteUserAxiosFunction(data.role, data.userId);
       setServerMessage(response.data.message || "User deleted successfully");
       reset(); // Form fields clear karne ke liye
       fetchUsers(); // List refresh karo

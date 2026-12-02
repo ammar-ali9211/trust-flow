@@ -1,47 +1,50 @@
-// Admin API calls — Bistro ke Services/AdminApi.js jaisa.
-// Seedha axios use hota hai, har call mein sessionStorage se token
-// utha kar Authorization header mein bheja jata hai.
-// Base URL har file mein aik hi jagah se aata hai
-// (VITE_API_URL ya http://localhost:3000).
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
-
-// Bistro ke getAdminConfig() jaisa helper: sessionStorage se
-// apni role key "trustflow_admin_token" utha kar Authorization header banata hai.
-// Token na ho to header nahi lagta.
 function getAdminConfig() {
-  const token = sessionStorage.getItem("trustflow_admin_token");
-  if (!token) return {};
-  return { headers: { Authorization: `Bearer ${token}` } };
+    return {
+        headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("adminToken")}`
+        }
+    };
 }
 
-// Auth call — login par token header nahi lagta,
-// kyun ke token abhi hai hi nahi.
-export function adminLogin(data) {
-  return axios.post(`${API_URL}/admin/login`, data);
+export function adminLoginAxiosFunction(data) {
+    console.log("adminLoginAxiosFunction called", data);
+    return axios.post("http://localhost:3000/admin/login", data);
 }
 
-export function getAdminStats() {
-  return axios.get(`${API_URL}/admin/stats`, getAdminConfig());
+export function getAdminStatsAxiosFunction() {
+    console.log("getAdminStatsAxiosFunction called");
+    return axios.get("http://localhost:3000/admin/stats", getAdminConfig());
 }
 
-export function getAllFeedbacks() {
-  return axios.get(`${API_URL}/admin/feedbacks`, getAdminConfig());
+// ================= FEEDBACK FUNCTIONS =================
+
+export function getAllFeedbacksAxiosFunction() {
+    console.log("getAllFeedbacksAxiosFunction called");
+    return axios.get("http://localhost:3000/admin/feedbacks", getAdminConfig());
 }
 
-export function getAllDisputes() {
-  return axios.get(`${API_URL}/admin/disputes`, getAdminConfig());
+// ================= DISPUTE FUNCTIONS =================
+
+export function getAllDisputesAxiosFunction() {
+    console.log("getAllDisputesAxiosFunction called");
+    return axios.get("http://localhost:3000/admin/disputes", getAdminConfig());
 }
 
-export function getAllUsers() {
-  return axios.get(`${API_URL}/admin/users`, getAdminConfig());
+export function updateDisputeAxiosFunction(disputeId, data) {
+    console.log("updateDisputeAxiosFunction called", disputeId, data);
+    return axios.put(`http://localhost:3000/admin/dispute/update/${disputeId}`, data, getAdminConfig());
 }
 
-export function deleteUser(role, userId) {
-  return axios.delete(`${API_URL}/admin/delete-user/${role}/${userId}`, getAdminConfig());
+// ================= USER FUNCTIONS =================
+
+export function getAllUsersAxiosFunction() {
+    console.log("getAllUsersAxiosFunction called");
+    return axios.get("http://localhost:3000/admin/users", getAdminConfig());
 }
 
-export function updateDispute(disputeId, data) {
-  return axios.put(`${API_URL}/admin/dispute/update/${disputeId}`, data, getAdminConfig());
+export function deleteUserAxiosFunction(role, userId) {
+    console.log("deleteUserAxiosFunction called", role, userId);
+    return axios.delete(`http://localhost:3000/admin/delete-user/${role}/${userId}`, getAdminConfig());
 }

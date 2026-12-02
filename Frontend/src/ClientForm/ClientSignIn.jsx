@@ -4,7 +4,7 @@ import '../ClientForm/ClientStyle.css';
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { clientLogin } from "../Services/ClientApi.js";
+import { clientLoginAxiosFunction } from "../Services/ClientApi.js";
 
 const clientSignInSchema = z.object({
   email: z.string().email("Invalid email address"),
@@ -30,7 +30,7 @@ const ClientSignIn = () => {
     setServerError("");
     try {
       setIsSubmitting(true);
-      const res = await clientLogin({
+      const res = await clientLoginAxiosFunction({
         email: data.email,
         password: data.password,
       });
@@ -39,7 +39,7 @@ const ClientSignIn = () => {
         sessionStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
       }
       if (res.data.token) {
-        sessionStorage.setItem("trustflow_client_token", res.data.token);
+        sessionStorage.setItem("clientToken", res.data.token);
       }
       navigate("/client/dashboard");
     } catch (err) {

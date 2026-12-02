@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './FreelancerStyle.css';
-import { deleteFreelancerProfile } from "../Services/FreelancerApi.js";
+import { deleteFreelancerProfileAxiosFunction } from "../Services/FreelancerApi.js";
 
 const getSession = () => {
   try {
@@ -48,7 +48,7 @@ const DeleteFreelancerProfile = () => {
     setIsSubmitting(true);
     try {
       // Backend route: DELETE /freelancer/delete/:freelancerId
-      const response = await deleteFreelancerProfile(session._id);
+      const response = await deleteFreelancerProfileAxiosFunction(session._id);
 
       setServerMessage(response.data.message || "Freelancer profile deleted successfully");
       sessionStorage.removeItem("trustflow_freelancer");

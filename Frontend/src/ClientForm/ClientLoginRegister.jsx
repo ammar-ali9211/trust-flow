@@ -4,7 +4,7 @@ import "./ClientStyle.css";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { clientRegister } from "../Services/ClientApi.js";
+import { clientRegisterAxiosFunction } from "../Services/ClientApi.js";
 
 const clientRegisterSchema = z.object({
   name: z.string().trim().min(1, "Company / Client Name is required"),
@@ -38,7 +38,7 @@ const ClientLoginRegister = () => {
     setServerError("");
     try {
       setIsSubmitting(true);
-      const res = await clientRegister({
+      const res = await clientRegisterAxiosFunction({
         name: data.name,
         industry: data.industry,
         email: data.email,
@@ -49,7 +49,7 @@ const ClientLoginRegister = () => {
         sessionStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
       }
       if (res.data.token) {
-        sessionStorage.setItem("trustflow_client_token", res.data.token);
+        sessionStorage.setItem("clientToken", res.data.token);
       }
       navigate("/client/dashboard");
     } catch (err) {

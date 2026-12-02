@@ -1,59 +1,59 @@
-// Freelancer API calls — Bistro ke Services/AdminApi.js, CustomerApi.js jaisa.
-// Seedha axios use hota hai, har call mein sessionStorage se token
-// utha kar Authorization header mein bheja jata hai.
-// Base URL har file mein aik hi jagah se aata hai
-// (VITE_API_URL ya http://localhost:3000).
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
-
-// Bistro ke getAdminConfig() jaisa helper: sessionStorage se
-// apni role key "trustflow_freelancer_token" utha kar Authorization header banata hai.
-// Token na ho to header nahi lagta.
 function getFreelancerConfig() {
-  const token = sessionStorage.getItem("trustflow_freelancer_token");
-  if (!token) return {};
-  return { headers: { Authorization: `Bearer ${token}` } };
+    return {
+        headers: {
+            Authorization: `Bearer ${sessionStorage.getItem("freelancerToken")}`
+        }
+    };
 }
 
-// Auth calls — login/register par token header nahi lagta,
-// kyun ke token abhi hai hi nahi.
-export function freelancerRegister(data) {
-  return axios.post(`${API_URL}/freelancer/register`, data);
+export async function freelancerRegisterAxiosFunction(data) {
+    console.log("freelancerRegisterAxiosFunction called", data);
+    return await axios.post("http://localhost:3000/freelancer/register", data);
 }
 
-export function freelancerLogin(data) {
-  return axios.post(`${API_URL}/freelancer/login`, data);
+export async function freelancerLoginAxiosFunction(data) {
+    console.log("freelancerLoginAxiosFunction called", data);
+    return await axios.post("http://localhost:3000/freelancer/login", data);
 }
 
-export function getFreelancerProfile(freelancerId) {
-  return axios.get(`${API_URL}/freelancer/${freelancerId}`, getFreelancerConfig());
+export async function getFreelancerProfileAxiosFunction(freelancerId) {
+    console.log("getFreelancerProfileAxiosFunction called", freelancerId);
+    return await axios.get(`http://localhost:3000/freelancer/${freelancerId}`, getFreelancerConfig());
 }
 
-export function getFreelancerContracts(freelancerId) {
-  return axios.get(`${API_URL}/freelancer/contracts/${freelancerId}`, getFreelancerConfig());
+export async function getFreelancerContractsAxiosFunction(freelancerId) {
+    console.log("getFreelancerContractsAxiosFunction called", freelancerId);
+    return await axios.get(`http://localhost:3000/freelancer/contracts/${freelancerId}`, getFreelancerConfig());
 }
 
-export function addContract(data) {
-  return axios.post(`${API_URL}/freelancer/contract`, data, getFreelancerConfig());
+export async function addContractAxiosFunction(data) {
+    console.log("addContractAxiosFunction called", data);
+    return await axios.post("http://localhost:3000/freelancer/contract", data, getFreelancerConfig());
 }
 
-export function updateContract(contractId, data) {
-  return axios.put(`${API_URL}/freelancer/contract/${contractId}`, data, getFreelancerConfig());
+export async function updateContractAxiosFunction(contractId, data) {
+    console.log("updateContractAxiosFunction called", contractId, data);
+    return await axios.put(`http://localhost:3000/freelancer/contract/${contractId}`, data, getFreelancerConfig());
 }
 
-export function deleteFreelancerProfile(freelancerId) {
-  return axios.delete(`${API_URL}/freelancer/delete/${freelancerId}`, getFreelancerConfig());
+export async function deleteFreelancerProfileAxiosFunction(freelancerId) {
+    console.log("deleteFreelancerProfileAxiosFunction called", freelancerId);
+    return await axios.delete(`http://localhost:3000/freelancer/delete/${freelancerId}`, getFreelancerConfig());
 }
 
-export function requestWithdrawal(data) {
-  return axios.post(`${API_URL}/freelancer/withdrawal`, data, getFreelancerConfig());
+export async function requestWithdrawalAxiosFunction(data) {
+    console.log("requestWithdrawalAxiosFunction called", data);
+    return await axios.post("http://localhost:3000/freelancer/withdrawal", data, getFreelancerConfig());
 }
 
-export function updateFreelancerProfile(freelancerId, payload) {
-  return axios.put(`${API_URL}/freelancer/update/${freelancerId}`, payload, getFreelancerConfig());
+export async function updateFreelancerProfileAxiosFunction(freelancerId, payload) {
+    console.log("updateFreelancerProfileAxiosFunction called", freelancerId);
+    return await axios.put(`http://localhost:3000/freelancer/update/${freelancerId}`, payload, getFreelancerConfig());
 }
 
-export function submitWork(data) {
-  return axios.post(`${API_URL}/freelancer/submit-work`, data, getFreelancerConfig());
+export async function submitWorkAxiosFunction(data) {
+    console.log("submitWorkAxiosFunction called", data);
+    return await axios.post("http://localhost:3000/freelancer/submit-work", data, getFreelancerConfig());
 }

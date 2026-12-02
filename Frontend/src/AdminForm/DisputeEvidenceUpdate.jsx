@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
-import { getAllDisputes, updateDispute } from "../Services/AdminApi.js";
+import { getAllDisputesAxiosFunction, updateDisputeAxiosFunction } from "../Services/AdminApi.js";
 
 // Zod Validation Schema
 // Note: backend ke paas evidence ke liye alag field nahi hai, is liye
@@ -45,14 +45,14 @@ const DisputeEvidenceUpdate = () => {
   // Admin session guard — login na ho (session ya token na ho)
   // to /admin (login) par bhej do. AdminDashboard jaisa hi check.
   useEffect(() => {
-    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("trustflow_admin_token")) {
+    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("adminToken")) {
       navigate("/admin");
     }
   }, [navigate]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_admin");
-    sessionStorage.removeItem("trustflow_admin_token");
+    sessionStorage.removeItem("adminToken");
     navigate("/admin");
   };
 
@@ -60,7 +60,7 @@ const DisputeEvidenceUpdate = () => {
     setDisputesLoading(true);
     setServerError("");
     try {
-      const res = await getAllDisputes();
+      const res = await getAllDisputesAxiosFunction();
       setDisputes(res.data.disputes || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Error fetching disputes");
@@ -91,7 +91,7 @@ const DisputeEvidenceUpdate = () => {
       // Evidence notes ko resolutionNotes mein save karo; status maujooda
       // status hi rehta hai (evidence update status change nahi karta).
       // Kaun evidence submit kar raha hai, ye notes ke saath record ho jata hai.
-      const res = await updateDispute(selectedDisputeId, {
+      const res = await updateDisputeAxiosFunction(selectedDisputeId, {
         status: selectedDispute?.status || "Pending",
         resolutionNotes: `Evidence submitted by ${data.submittedBy}: ${data.auditNotes}`,
       });

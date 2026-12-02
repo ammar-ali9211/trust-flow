@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import './AdminStyle.css';
 import { useNavigate, Link } from "react-router-dom";
-import { getAdminStats, getAllFeedbacks, getAllDisputes, getAllUsers, deleteUser } from "../Services/AdminApi.js";
+import { getAdminStatsAxiosFunction, getAllFeedbacksAxiosFunction, getAllDisputesAxiosFunction, getAllUsersAxiosFunction, deleteUserAxiosFunction } from "../Services/AdminApi.js";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -32,14 +32,14 @@ const AdminDashboard = () => {
 
   // Admin session guard — login na ho to /admin (login) par bhej do
   useEffect(() => {
-    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("trustflow_admin_token")) {
+    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("adminToken")) {
       navigate("/admin");
     }
   }, [navigate]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_admin");
-    sessionStorage.removeItem("trustflow_admin_token");
+    sessionStorage.removeItem("adminToken");
     navigate("/admin");
   };
 
@@ -49,7 +49,7 @@ const AdminDashboard = () => {
       setStatsLoading(true);
       setServerError("");
       try {
-        const res = await getAdminStats();
+        const res = await getAdminStatsAxiosFunction();
         setStats(res.data);
       } catch (err) {
         setServerError(err.response?.data?.message || "Error loading stats");
@@ -70,7 +70,7 @@ const AdminDashboard = () => {
   const fetchFeedbacks = async () => {
     setFeedbackLoading(true);
     try {
-      const res = await getAllFeedbacks();
+      const res = await getAllFeedbacksAxiosFunction();
       setFeedbacks(res.data.feedbacks || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Error fetching feedbacks");
@@ -82,7 +82,7 @@ const AdminDashboard = () => {
   const fetchDisputes = async () => {
     setDisputeLoading(true);
     try {
-      const res = await getAllDisputes();
+      const res = await getAllDisputesAxiosFunction();
       setDisputes(res.data.disputes || []);
     } catch (err) {
       setServerError(err.response?.data?.message || "Error fetching disputes");
@@ -94,7 +94,7 @@ const AdminDashboard = () => {
   const fetchUsers = async () => {
     setUsersLoading(true);
     try {
-      const res = await getAllUsers();
+      const res = await getAllUsersAxiosFunction();
       setClients(res.data.clients || []);
       setFreelancers(res.data.freelancers || []);
     } catch (err) {
@@ -113,7 +113,7 @@ const AdminDashboard = () => {
     setServerError("");
     setIsSubmitting(true);
     try {
-      const res = await deleteUser(role, id);
+      const res = await deleteUserAxiosFunction(role, id);
       setServerMessage(res.data.message || "User deleted successfully");
       fetchUsers();
     } catch (err) {
