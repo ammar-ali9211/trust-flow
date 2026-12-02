@@ -32,14 +32,14 @@ const AdminDashboard = () => {
 
   // Admin session guard — login na ho to /admin (login) par bhej do
   useEffect(() => {
-    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("trustflow_token")) {
+    if (!sessionStorage.getItem("trustflow_admin") || !sessionStorage.getItem("trustflow_admin_token")) {
       navigate("/admin");
     }
   }, [navigate]);
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_admin");
-    sessionStorage.removeItem("trustflow_token");
+    sessionStorage.removeItem("trustflow_admin_token");
     navigate("/admin");
   };
 

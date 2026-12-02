@@ -87,37 +87,37 @@ const router = createBrowserRouter([
       // Landing pages
       { path: "features", element: <Features /> },
       { path: "howitswork", element: <HowItsWork /> },
-      { path: "escrowdeal", element: <ProtectedRoute role="client"><EscrowDeposit /></ProtectedRoute> },
+      { path: "escrowdeal", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><EscrowDeposit /></ProtectedRoute> },
 
       // Freelancer / Seller
       { path: "freelancers", element: <FreelancerLoginRegister /> },
       { path: "freelancers/sign-in", element: <FreelancerSignIn /> },
-      { path: "freelancers/dashboard", element: <ProtectedRoute role="freelancer"><FreelancerDashboard /></ProtectedRoute> },
-      { path: "freelancers/contract-builder", element: <ProtectedRoute role="freelancer"><ContractBuilder /></ProtectedRoute> },
-      { path: "freelancers/contract-revision", element: <ProtectedRoute role="freelancer"><ContractRevision /></ProtectedRoute> },
-      { path: "freelancers/work-submission", element: <ProtectedRoute role="freelancer"><WorkSubmission /></ProtectedRoute> },
-      { path: "freelancers/payout-withdrawal", element: <ProtectedRoute role="freelancer"><PayoutWithdrawalRequest /></ProtectedRoute> },
-      { path: "freelancers/update-profile", element: <ProtectedRoute role="freelancer"><UpdateFreelancerProfile /></ProtectedRoute> },
-      { path: "freelancers/delete-profile", element: <ProtectedRoute role="freelancer"><DeleteFreelancerProfile /></ProtectedRoute> },
+      { path: "freelancers/dashboard", element: <ProtectedRoute tokenKey="trustflow_freelancer_token" redirectTo="/freelancers/sign-in"><FreelancerDashboard /></ProtectedRoute> },
+      { path: "freelancers/contract-builder", element: <ProtectedRoute tokenKey="trustflow_freelancer_token" redirectTo="/freelancers/sign-in"><ContractBuilder /></ProtectedRoute> },
+      { path: "freelancers/contract-revision", element: <ProtectedRoute tokenKey="trustflow_freelancer_token" redirectTo="/freelancers/sign-in"><ContractRevision /></ProtectedRoute> },
+      { path: "freelancers/work-submission", element: <ProtectedRoute tokenKey="trustflow_freelancer_token" redirectTo="/freelancers/sign-in"><WorkSubmission /></ProtectedRoute> },
+      { path: "freelancers/payout-withdrawal", element: <ProtectedRoute tokenKey="trustflow_freelancer_token" redirectTo="/freelancers/sign-in"><PayoutWithdrawalRequest /></ProtectedRoute> },
+      { path: "freelancers/update-profile", element: <ProtectedRoute tokenKey="trustflow_freelancer_token" redirectTo="/freelancers/sign-in"><UpdateFreelancerProfile /></ProtectedRoute> },
+      { path: "freelancers/delete-profile", element: <ProtectedRoute tokenKey="trustflow_freelancer_token" redirectTo="/freelancers/sign-in"><DeleteFreelancerProfile /></ProtectedRoute> },
 
       // Client
       { path: "client", element: <ClientLoginRegister /> },
       { path: "client/sign-in", element: <ClientSignIn /> },
-      { path: "client/dashboard", element: <ProtectedRoute role="client"><ClientDashboard /></ProtectedRoute> },
-      { path: "client/escrow-deposit", element: <ProtectedRoute role="client"><EscrowDeposit /></ProtectedRoute> },
-      { path: "client/refund-request", element: <ProtectedRoute role="client"><RefundRequest /></ProtectedRoute> },
-      { path: "client/revision-request", element: <ProtectedRoute role="client"><RevisionRequest /></ProtectedRoute> },
-      { path: "client/work-approval", element: <ProtectedRoute role="client"><WorkApprovalFeedback /></ProtectedRoute> },
-      { path: "client/update-profile", element: <ProtectedRoute role="client"><UpdateClientProfile /></ProtectedRoute> },
-      { path: "client/delete-profile", element: <ProtectedRoute role="client"><DeleteClientProfile /></ProtectedRoute> },
+      { path: "client/dashboard", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><ClientDashboard /></ProtectedRoute> },
+      { path: "client/escrow-deposit", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><EscrowDeposit /></ProtectedRoute> },
+      { path: "client/refund-request", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><RefundRequest /></ProtectedRoute> },
+      { path: "client/revision-request", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><RevisionRequest /></ProtectedRoute> },
+      { path: "client/work-approval", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><WorkApprovalFeedback /></ProtectedRoute> },
+      { path: "client/update-profile", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><UpdateClientProfile /></ProtectedRoute> },
+      { path: "client/delete-profile", element: <ProtectedRoute tokenKey="trustflow_client_token" redirectTo="/client/sign-in"><DeleteClientProfile /></ProtectedRoute> },
 
       // Admin - sirf direct /admin URL se, main page par is ka button/link nahi hai
       // Admin ka register route kahin nahi hai
       { path: "admin", element: <AdminLogin /> },
-      { path: "admin/dashboard", element: <ProtectedRoute role="admin"><AdminDashboard /></ProtectedRoute> },
-      { path: "admin/dispute-resolution", element: <ProtectedRoute role="admin"><AdminDisputeResolution /></ProtectedRoute> },
-      { path: "admin/dispute-evidence", element: <ProtectedRoute role="admin"><DisputeEvidenceUpdate /></ProtectedRoute> },
-      { path: "admin/delete-user", element: <ProtectedRoute role="admin"><AdminDeleteUser /></ProtectedRoute> },
+      { path: "admin/dashboard", element: <ProtectedRoute tokenKey="trustflow_admin_token" redirectTo="/admin"><AdminDashboard /></ProtectedRoute> },
+      { path: "admin/dispute-resolution", element: <ProtectedRoute tokenKey="trustflow_admin_token" redirectTo="/admin"><AdminDisputeResolution /></ProtectedRoute> },
+      { path: "admin/dispute-evidence", element: <ProtectedRoute tokenKey="trustflow_admin_token" redirectTo="/admin"><DisputeEvidenceUpdate /></ProtectedRoute> },
+      { path: "admin/delete-user", element: <ProtectedRoute tokenKey="trustflow_admin_token" redirectTo="/admin"><AdminDeleteUser /></ProtectedRoute> },
 
       // Support
       { path: "support", element: <SupportTicket /> },

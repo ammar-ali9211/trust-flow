@@ -8,10 +8,10 @@ import axios from "axios";
 const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
 
 // Bistro ke getAdminConfig() jaisa helper: sessionStorage se
-// single token key "trustflow_token" utha kar Authorization header banata hai.
+// apni role key "trustflow_client_token" utha kar Authorization header banata hai.
 // Token na ho (guest) to header nahi lagta.
 function getClientConfig() {
-  const token = sessionStorage.getItem("trustflow_token");
+  const token = sessionStorage.getItem("trustflow_client_token");
   if (!token) return {};
   return { headers: { Authorization: `Bearer ${token}` } };
 }

@@ -20,7 +20,7 @@ const FreelancerDashboard = () => {
 
   useEffect(() => {
     const session = getSession();
-    if (!session || !session._id || !sessionStorage.getItem("trustflow_token")) {
+    if (!session || !session._id || !sessionStorage.getItem("trustflow_freelancer_token")) {
       navigate("/freelancers/sign-in");
       return;
     }
@@ -44,7 +44,7 @@ const FreelancerDashboard = () => {
 
   const handleLogout = () => {
     sessionStorage.removeItem("trustflow_freelancer");
-    sessionStorage.removeItem("trustflow_token");
+    sessionStorage.removeItem("trustflow_freelancer_token");
     navigate("/freelancers");
   };
 
