@@ -2,10 +2,10 @@
 // Seedha axios use hota hai, har call mein sessionStorage se token
 // utha kar Authorization header mein bheja jata hai.
 // Base URL har file mein aik hi jagah se aata hai
-// (VITE_API_URL ya http://localhost:3000/api).
+// (VITE_API_URL ya http://localhost:3000).
 import axios from "axios";
 
-const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000/api";
+const API_URL = import.meta.env.VITE_API_URL || "http://localhost:3000";
 
 // Bistro ke getAdminConfig() jaisa helper: sessionStorage se
 // apni role key "trustflow_freelancer_token" utha kar Authorization header banata hai.

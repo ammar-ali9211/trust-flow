@@ -91,7 +91,7 @@ const UpdateFreelancerProfile = () => {
         payload.currentPassword = data.currentPassword;
       }
 
-      // Backend route: PUT /api/freelancer/update/:freelancerId
+      // Backend route: PUT /freelancer/update/:freelancerId
       const response = await updateFreelancerProfile(session._id, payload);
 
       setServerMessage(response.data.message || "Freelancer profile updated successfully");
