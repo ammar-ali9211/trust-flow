@@ -6,7 +6,7 @@ import { shortId } from "../utils/shortId.js";
 
 const getSession = () => {
   try {
-    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+    return JSON.parse(sessionStorage.getItem("trustflow_freelancer"));
   } catch {
     return null;
   }
@@ -21,7 +21,7 @@ const FreelancerDashboard = () => {
 
   useEffect(() => {
     const session = getSession();
-    if (!session || !session._id || !localStorage.getItem("trustflow_token")) {
+    if (!session || !session._id || !sessionStorage.getItem("trustflow_token")) {
       navigate("/freelancers/sign-in");
       return;
     }
@@ -44,8 +44,8 @@ const FreelancerDashboard = () => {
   }, [navigate]);
 
   const handleLogout = () => {
-    localStorage.removeItem("trustflow_freelancer");
-    localStorage.removeItem("trustflow_token");
+    sessionStorage.removeItem("trustflow_freelancer");
+    sessionStorage.removeItem("trustflow_token");
     navigate("/freelancers");
   };
 

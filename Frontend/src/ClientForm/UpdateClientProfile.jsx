@@ -36,7 +36,7 @@ const UpdateClientProfile = () => {
   useEffect(() => {
     let stored = null;
     try {
-      stored = JSON.parse(localStorage.getItem("trustflow_client"));
+      stored = JSON.parse(sessionStorage.getItem("trustflow_client"));
     } catch {
       stored = null;
     }
@@ -59,7 +59,7 @@ const UpdateClientProfile = () => {
       setServerMessage(response.data.message || "Client profile updated successfully");
       // Keep the stored session in sync with the updated profile
       const updatedClient = response.data.client || { ...client, name: data.name, industry: data.industry };
-      localStorage.setItem("trustflow_client", JSON.stringify(updatedClient));
+      sessionStorage.setItem("trustflow_client", JSON.stringify(updatedClient));
       setClient(updatedClient);
       reset({ name: updatedClient.name || "", industry: updatedClient.industry || "", password: "" });
     } catch (err) {

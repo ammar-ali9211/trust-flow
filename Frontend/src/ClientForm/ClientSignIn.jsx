@@ -36,10 +36,10 @@ const ClientSignIn = () => {
       });
       setServerMessage(res.data.message || "Login successful!");
       if (res.data.client) {
-        localStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
+        sessionStorage.setItem("trustflow_client", JSON.stringify(res.data.client));
       }
       if (res.data.token) {
-        localStorage.setItem("trustflow_token", res.data.token);
+        sessionStorage.setItem("trustflow_token", res.data.token);
       }
       navigate("/client/dashboard");
     } catch (err) {

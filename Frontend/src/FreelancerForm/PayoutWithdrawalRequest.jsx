@@ -14,7 +14,7 @@ const withdrawalSchema = z.object({
 
 const getSession = () => {
   try {
-    return JSON.parse(localStorage.getItem("trustflow_freelancer"));
+    return JSON.parse(sessionStorage.getItem("trustflow_freelancer"));
   } catch {
     return null;
   }

@@ -36,10 +36,10 @@ const FreelancerSignIn = () => {
       });
       setServerMessage(res.data.message || "Login successful!");
       if (res.data.freelancer) {
-        localStorage.setItem("trustflow_freelancer", JSON.stringify(res.data.freelancer));
+        sessionStorage.setItem("trustflow_freelancer", JSON.stringify(res.data.freelancer));
       }
       if (res.data.token) {
-        localStorage.setItem("trustflow_token", res.data.token);
+        sessionStorage.setItem("trustflow_token", res.data.token);
       }
       navigate("/freelancers/dashboard");
     } catch (err) {

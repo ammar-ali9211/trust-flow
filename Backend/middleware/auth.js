@@ -1,11 +1,11 @@
-import { verifyToken } from "../utils/tokens.js";
+import { verifyToken as verifyJwt } from "../utils/tokens.js";
 
 // Authentication middleware (Bistro ke verifyToken jaisa).
 // Har request par JWT check karta hai.
 // Header: Authorization: Bearer <token>
 // Token na ho -> 401 "Access denied. No token provided."
 // Token galat ho ya expire ho gaya ho -> 401 "Invalid or expired token"
-export function authenticate(req, res, next) {
+export function verifyToken(req, res, next) {
     const authHeader = req.headers.authorization;
 
     if (!authHeader || !authHeader.startsWith("Bearer ")) {
@@ -17,7 +17,7 @@ export function authenticate(req, res, next) {
     const token = authHeader.split(" ")[1];
 
     try {
-        const decoded = verifyToken(token);
+        const decoded = verifyJwt(token);
 
         req.user = decoded;
 
