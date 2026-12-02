@@ -1,10 +1,10 @@
 import Freelancer from "../../models/freelancer.js";
-import { hashPassword } from "../../utils/tokens.js";
+import { hashPassword, checkPassword } from "../../utils/tokens.js";
 
 export async function updateFreelancerProfile(req, res) {
     try {
         const { freelancerId } = req.params;
-        const { name, password, skills } = req.body;
+        const { name, password, currentPassword, skills } = req.body;
 
         // Sirf apni profile update kar sakte ho (Bistro jaisa) —
         // kisi aur Freelancer ki profile ya password nahi badal sakte.
@@ -15,8 +15,28 @@ export async function updateFreelancerProfile(req, res) {
         // Update object banayein taake sirf wahi fields update hon jo request mein aayi hain
         const updateData = {};
         if (name) updateData.name = name;
-        if (password) updateData.password = await hashPassword(password);
         if (skills) updateData.skills = skills; // Skills array ko update karega
+
+        // Naya password tabhi badle jab current password sahi ho (Bistro jaisa)
+        if (password) {
+            if (!currentPassword) {
+                return res.status(400).json({ message: "Current password is required to change your password." });
+            }
+
+            const freelancer = await Freelancer.findById(freelancerId);
+
+            if (!freelancer) {
+                return res.status(404).json({ message: "Freelancer not found" });
+            }
+
+            const isPasswordCorrect = await checkPassword(currentPassword, freelancer.password);
+
+            if (!isPasswordCorrect) {
+                return res.status(400).json({ message: "Current password is incorrect." });
+            }
+
+            updateData.password = await hashPassword(password);
+        }
 
         const updatedFreelancer = await Freelancer.findByIdAndUpdate(
             freelancerId,

@@ -1,10 +1,10 @@
 import Client from "../../models/client.js";
-import { hashPassword } from "../../utils/tokens.js";
+import { hashPassword, checkPassword } from "../../utils/tokens.js";
 
 export async function updateClientProfile(req, res) {
     try {
         const { clientId } = req.params;
-        const { name, industry, password } = req.body;
+        const { name, industry, password, currentPassword } = req.body;
 
         // Sirf apni profile update kar sakte ho (Bistro jaisa) —
         // kisi aur Client ki profile ya password nahi badal sakte.
@@ -15,7 +15,27 @@ export async function updateClientProfile(req, res) {
         const updateData = {};
         if (name) updateData.name = name;
         if (industry) updateData.industry = industry;
-        if (password) updateData.password = await hashPassword(password);
+
+        // Naya password tabhi badle jab current password sahi ho (Bistro jaisa)
+        if (password) {
+            if (!currentPassword) {
+                return res.status(400).json({ message: "Current password is required to change your password." });
+            }
+
+            const client = await Client.findById(clientId);
+
+            if (!client) {
+                return res.status(404).json({ message: "Client not found" });
+            }
+
+            const isPasswordCorrect = await checkPassword(currentPassword, client.password);
+
+            if (!isPasswordCorrect) {
+                return res.status(400).json({ message: "Current password is incorrect." });
+            }
+
+            updateData.password = await hashPassword(password);
+        }
 
         const updatedClient = await Client.findByIdAndUpdate(
             clientId,
