@@ -1,5 +1,5 @@
 import Client from "../../models/client.js";
-import { signToken, hashPassword, checkPassword } from "../../utils/tokens.js";
+import { signToken, hashPassword, checkPassword, isHashed } from "../../utils/tokens.js";
 
 export async function getClientLogin(req, res) {
     try {
@@ -18,7 +18,7 @@ export async function getClientLogin(req, res) {
         }
 
         // Purana plain-text password tha to usi waqt hash karke save kar do.
-        if (!client.password.startsWith("$2b$")) {
+        if (!isHashed(client.password)) {
             client.password = await hashPassword(password);
             await client.save();
         }

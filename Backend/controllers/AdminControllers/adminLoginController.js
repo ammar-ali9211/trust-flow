@@ -1,5 +1,5 @@
 import Admin from "../../models/admin.js";
-import { signToken, hashPassword, checkPassword } from "../../utils/tokens.js";
+import { signToken, hashPassword, checkPassword, isHashed } from "../../utils/tokens.js";
 
 export async function adminLogin(req, res) {
     try {
@@ -18,7 +18,7 @@ export async function adminLogin(req, res) {
         }
 
         // Purana plain-text password tha to usi waqt hash karke save kar do.
-        if (!admin.password.startsWith("$2b$")) {
+        if (!isHashed(admin.password)) {
             admin.password = await hashPassword(password);
             await admin.save();
         }

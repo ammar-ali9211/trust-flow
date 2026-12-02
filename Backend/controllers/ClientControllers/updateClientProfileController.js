@@ -6,6 +6,12 @@ export async function updateClientProfile(req, res) {
         const { clientId } = req.params;
         const { name, industry, password } = req.body;
 
+        // Sirf apni profile update kar sakte ho (Bistro jaisa) —
+        // kisi aur Client ki profile ya password nahi badal sakte.
+        if (!req.user || req.user.id !== clientId) {
+            return res.status(403).json({ message: "Access forbidden. You can only update your own profile." });
+        }
+
         const updateData = {};
         if (name) updateData.name = name;
         if (industry) updateData.industry = industry;
