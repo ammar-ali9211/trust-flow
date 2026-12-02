@@ -16,11 +16,6 @@ export function generateToken(id, role, email) {
     );
 }
 
-// Token ko check karta hai. Galat ya expire token par error deta hai.
-export function verifyToken(token) {
-    return jwt.verify(token, JWT_SECRET);
-}
-
 // Naya password hash karke save karne ke liye.
 export function hashPassword(password) {
     return bcrypt.hash(password, 10);

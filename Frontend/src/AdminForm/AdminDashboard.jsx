@@ -2,7 +2,6 @@ import React, { useState, useEffect } from 'react';
 import './AdminStyle.css';
 import { useNavigate, Link } from "react-router-dom";
 import { getAdminStats, getAllFeedbacks, getAllDisputes, getAllUsers, deleteUser } from "../Services/AdminApi.js";
-import { shortId } from "../utils/shortId.js";
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -306,8 +305,8 @@ const AdminDashboard = () => {
                 <tbody>
                   {disputes.map((d) => (
                     <tr key={d._id}>
-                      <td title={d._id}>{shortId(d._id)}</td>
-                      <td title={d.contractId || ""}>{shortId(d.contractId)}</td>
+                      <td title={d._id}>{(d._id ? "#" + String(d._id).slice(-6).toUpperCase() : "—")}</td>
+                      <td title={d.contractId || ""}>{(d.contractId ? "#" + String(d.contractId).slice(-6).toUpperCase() : "—")}</td>
                       <td><span className="badge bg-secondary">{d.status || "-"}</span></td>
                       <td>{d.resolutionNotes || "-"}</td>
                     </tr>
