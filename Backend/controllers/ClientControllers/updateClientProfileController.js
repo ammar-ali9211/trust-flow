@@ -1,5 +1,5 @@
 import Client from "../../models/client.js";
-import { hashPassword, checkPassword } from "../../utils/tokens.js";
+import bcrypt from "bcrypt";
 
 export async function updateClientProfile(req, res) {
     try {
@@ -28,13 +28,17 @@ export async function updateClientProfile(req, res) {
                 return res.status(404).json({ message: "Client not found" });
             }
 
-            const isPasswordCorrect = await checkPassword(currentPassword, client.password);
+            const storedPassword = client.password;
+            const storedIsHash = storedPassword.startsWith("$2a$") || storedPassword.startsWith("$2b$") || storedPassword.startsWith("$2y$");
+            const isPasswordCorrect = storedIsHash
+                ? await bcrypt.compare(currentPassword, storedPassword)
+                : currentPassword === storedPassword;
 
             if (!isPasswordCorrect) {
                 return res.status(400).json({ message: "Current password is incorrect." });
             }
 
-            updateData.password = await hashPassword(password);
+            updateData.password = await bcrypt.hash(password, 10);
         }
 
         const updatedClient = await Client.findByIdAndUpdate(

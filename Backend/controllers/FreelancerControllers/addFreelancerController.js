@@ -1,5 +1,6 @@
 import Freelancer from "../../models/freelancer.js";
-import { generateToken, hashPassword } from "../../utils/tokens.js";
+import bcrypt from "bcrypt";
+import { generateToken } from "../../utils/tokens.js";
 
 export async function addFreelancer(req, res) {
     try {
@@ -16,7 +17,7 @@ export async function addFreelancer(req, res) {
             return res.status(400).json({ message: "Freelancer already exists" });
         }
 
-        freelancer = new Freelancer({ name, email: normalizedEmail, password: await hashPassword(password) });
+        freelancer = new Freelancer({ name, email: normalizedEmail, password: await bcrypt.hash(password, 12) });
         await freelancer.save();
 
         const { password: _password, ...safeFreelancer } = freelancer.toObject();
